@@ -147,17 +147,35 @@
 
 		public bool Hasonlit(string card1, string card2)
 		{
-			if (card1[0]=='H' || card1[0]=='D' && card2[0]=='C' || card2[0]=='S')
+			if (card1[0] == 'H' || card1[0] == 'D' && card2[0] == 'C' || card2[0] == 'S')
 			{
-				if (int.Parse(card1[1]))
+				int c1 = 0;
+				int c2 = 0;
+				if (card1.Length == 2)
 				{
-
+					c1 = int.Parse(card1.Substring(1, 1));
 				}
+				else
+				{
+					c1 = int.Parse(card1.Substring(1, 2));
+				}
+				if (card2.Length == 2)
+				{
+					c2 = int.Parse(card2.Substring(1, 1));
+				}
+				else
+				{
+					c2 = int.Parse(card2.Substring(1, 2));
+				}
+
+				if(c1==(c2-1))
+				{
+					return true;
+				}
+
 			}
 
-
-
-			return true;
+			return false;
 		}
 
 
