@@ -86,11 +86,20 @@
 
             while(!isFullBoardValid())
             {
-                for(int i = 0;i < 9; i++)
+                for(int i = 0; i < 9; i++)
                 {
+                    List<int> currentRow = new List<int>();
+
                     for (int j = 0; j < 9; j++)
                     {
-                        board[i, j] = rnd.Next(0, 10);
+                        int rand = rnd.Next(0, 10);
+
+                        while(currentRow.Contains(rand))
+                        {
+                            rand = rnd.Next(0, 10);
+                        }
+                        
+                        board[i, j] = rand;
                     }
                 }
             }
