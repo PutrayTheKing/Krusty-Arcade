@@ -24,7 +24,9 @@
 
     <div class="site-content">
         <div class="game-content">
-            <h2 class="mainBottomText ">Player</h2>
+            <h2 class="mainBottomText">Player</h2>
+            <h2 class="mainBottomText" id="playerScore">0</h2>
+            <h2 class="mainBottomText" id="enemyScore">0</h2>
             <h2 class="mainBottomText">Enemy</h2>
         </div>
 
@@ -71,9 +73,11 @@
                 </tr>
             </table>
         </div>
-
-         <div class="game-content">
-            <button class="mainButton" id="playerRoll">Roll</button>
-        </div>
+    </div>
+    <div class="game-content-2">
+        <form asp-controller="YourControllerName" asp-action="RollAction" method="post">
+            <button type="submit" class="mainButton">Roll</button>
+        </form>
+        <h2 class="mainBottomText" id="playerRolled"> ? </h2>
     </div>
 </body>
