@@ -5,9 +5,10 @@
         int playerPointCounter = 0;
         int enemyPointCounter = 0;
 
-        public void Roll()
+        public int Roll()
         {
             Random rnd = new Random();
+            return rnd.Next(1, 7);
         }
     }
 }
