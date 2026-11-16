@@ -17,7 +17,9 @@
     </div>
 
     <header class="site-header">
+        <button class="mainButton" onclick="location.href='/Home'">Return</button>
         <h1 class="mainTitle">⚞ KNUKLEBONES ⚟</h1>
+        <button class="mainButton">Kredits</button>
     </header>
 
     <div class="site-content">
@@ -29,37 +31,43 @@
         <div class="game-content">
             <table class="gameSpace" id="playerTable">
                 <tr>
-                    <td id="p01"></td>
-                    <td id="p02"></td>
-                    <td id="p03"></td>
+                    <td class="gameCell" id="p01"></td>
+                    <td class="gameCell" id="p02"></td>
+                    <td class="gameCell" id="p03"></td>
+                    <td class="rowSumCell"><p id="rowSum">0</p></td>
                 </tr>
                 <tr>
-                    <td id="p11"></td>
-                    <td id="p12"></td>
-                    <td id="p13"></td>
+                    <td class="gameCell" id="p11"></td>
+                    <td class="gameCell" id="p12"></td>
+                    <td class="gameCell" id="p13"></td>
+                    <td class="rowSumCell"><p id="rowSum">0</p></td>
                 </tr>
                 <tr>
-                    <td id="p21"></td>
-                    <td id="p22"></td>
-                    <td id="p23"></td>
+                    <td class="gameCell" id="p21"></td>
+                    <td class="gameCell" id="p22"></td>
+                    <td class="gameCell" id="p23"></td>
+                    <td class="rowSumCell"><p id="rowSum">0</p></td>
                 </tr>
             </table>
 
             <table class="gameSpace" id="enemyTable">
                 <tr>
-                    <td id="e01"></td>
-                    <td id="e02"></td>
-                    <td id="e03"></td>
+                    <td class="rowSumCell"><p id="rowSum">0</p></td>
+                    <td class="gameCell" id="e01"></td>
+                    <td class="gameCell" id="e02"></td>
+                    <td class="gameCell" id="e03"></td>
                 </tr>
                 <tr>
-                    <td id="e11"></td>
-                    <td id="e12"></td>
-                    <td id="e13"></td>
+                    <td class="rowSumCell"><p id="rowSum">0</p></td>
+                    <td class="gameCell" id="e11"></td>
+                    <td class="gameCell" id="e12"></td>
+                    <td class="gameCell" id="e13"></td>
                 </tr>
                 <tr>
-                    <td id="e21"></td>
-                    <td id="e22"></td>
-                    <td id="e23"></td>
+                    <td class="rowSumCell"><p id="rowSum">0</p></td>
+                    <td class="gameCell" id="e21"></td>
+                    <td class="gameCell" id="e22"></td>
+                    <td class="gameCell" id="e23"></td>
                 </tr>
             </table>
         </div>
