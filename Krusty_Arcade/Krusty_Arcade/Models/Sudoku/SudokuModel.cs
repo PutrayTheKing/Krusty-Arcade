@@ -58,5 +58,42 @@
             return true;
         }
 
+        bool isFullBoardValid()
+        {
+            bool valid = true;
+
+            for (int i = 0; i < 9; i++)
+            {
+                if (!isRowVaild(i) || !isColoumnValid(i))
+                    valid = false;
+            }
+
+            for (int i = 0; i < 3; i++)
+            {
+                for (int j = 0; j < 3; j++)
+                {
+                    if (!isSquareValid(i, j))
+                        valid = false;
+                }
+            }
+
+            return valid;
+        }        
+
+        void generateFullBoard()
+        {
+            Random rnd = new Random();
+
+            while(!isFullBoardValid())
+            {
+                for(int i = 0;i < 9; i++)
+                {
+                    for (int j = 0; j < 9; j++)
+                    {
+                        board[i, j] = rnd.Next(0, 10);
+                    }
+                }
+            }
+        }
     }
 }
