@@ -3,6 +3,9 @@
     public class SolitaireModel
     {
 		public List<string> pulledCards = new List<string>();
+		public Tuple<int, int> cards;
+		
+		
 		List<string> row1 = new List<string>();
 		List<string> row2 = new List<string>();
 		List<string> row3 = new List<string>();
@@ -141,6 +144,22 @@
 				
 			}
 		}
+
+		public bool Hasonlit(string card1, string card2)
+		{
+			if (card1[0]=='H' || card1[0]=='D' && card2[0]=='C' || card2[0]=='S')
+			{
+				if (int.Parse(card1[1]))
+				{
+
+				}
+			}
+
+
+
+			return true;
+		}
+
 
 
 
