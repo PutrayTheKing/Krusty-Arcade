@@ -2,6 +2,8 @@
     ViewData["Title"] = "Knuklebones";
 }
 
+@* @model Krusty_Arcade.Models.Knucklebones.KnucklebonesModel; *@
+
 <head>
     <link rel="stylesheet" href="~/css/Background.css" />
     <link rel="stylesheet" href="~/css/Games.css" />
@@ -33,21 +35,21 @@
         <div class="game-content">
             <table class="gameSpace" id="playerTable">
                 <tr>
-                    <td class="gameCell" id="p01"></td>
-                    <td class="gameCell" id="p02"></td>
-                    <td class="gameCell" id="p03"></td>
+                    <td class="gameCell"><button class="gameButton" id="p11"></button></td>
+                    <td class="gameCell"><button class="gameButton" id="p12"></button></td>
+                    <td class="gameCell"><button class="gameButton" id="p13"></button></td>
                     <td class="rowSumCell"><p id="rowSum">0</p></td>
                 </tr>
                 <tr>
-                    <td class="gameCell" id="p11"></td>
-                    <td class="gameCell" id="p12"></td>
-                    <td class="gameCell" id="p13"></td>
+                    <td class="gameCell"><button class="gameButton" id="p21"></button></td>
+                    <td class="gameCell"><button class="gameButton" id="p22"></button></td>
+                    <td class="gameCell"><button class="gameButton" id="p23"></button></td>
                     <td class="rowSumCell"><p id="rowSum">0</p></td>
                 </tr>
                 <tr>
-                    <td class="gameCell" id="p21"></td>
-                    <td class="gameCell" id="p22"></td>
-                    <td class="gameCell" id="p23"></td>
+                    <td class="gameCell"><button class="gameButton" id="p11"></button></td>
+                    <td class="gameCell"><button class="gameButton" id="p12"></button></td>
+                    <td class="gameCell"><button class="gameButton" id="p13"></button></td>
                     <td class="rowSumCell"><p id="rowSum">0</p></td>
                 </tr>
             </table>
@@ -55,29 +57,34 @@
             <table class="gameSpace" id="enemyTable">
                 <tr>
                     <td class="rowSumCell"><p id="rowSum">0</p></td>
-                    <td class="gameCell" id="e01"></td>
-                    <td class="gameCell" id="e02"></td>
-                    <td class="gameCell" id="e03"></td>
+                    <td class="gameCell"><button class="gameButton" id="pe01"></button></td>
+                    <td class="gameCell"><button class="gameButton" id="pe02"></button></td>
+                    <td class="gameCell"><button class="gameButton" id="pe03"></button></td>
                 </tr>
                 <tr>
                     <td class="rowSumCell"><p id="rowSum">0</p></td>
-                    <td class="gameCell" id="e11"></td>
-                    <td class="gameCell" id="e12"></td>
-                    <td class="gameCell" id="e13"></td>
+                    <td class="gameCell"><button class="gameButton" id="pe11"></button></td>
+                    <td class="gameCell"><button class="gameButton" id="pe12"></button></td>
+                    <td class="gameCell"><button class="gameButton" id="pe13"></button></td>
                 </tr>
                 <tr>
                     <td class="rowSumCell"><p id="rowSum">0</p></td>
-                    <td class="gameCell" id="e21"></td>
-                    <td class="gameCell" id="e22"></td>
-                    <td class="gameCell" id="e23"></td>
+                    <td class="gameCell"><button class="gameButton" id="pe21"></button></td>
+                    <td class="gameCell"><button class="gameButton" id="pe22"></button></td>
+                    <td class="gameCell"><button class="gameButton" id="pe23"></button></td>
                 </tr>
             </table>
         </div>
     </div>
     <div class="game-content-2">
-        <form asp-controller="YourControllerName" asp-action="RollAction" method="post">
+        <form asp-area="" asp-controller="Knucklebones" asp-action="RollAction" method="post">
+            @Html.AntiForgeryToken()
             <button type="submit" class="mainButton">Roll</button>
         </form>
-        <h2 class="mainBottomText" id="playerRolled"> ? </h2>
+
+        @if (TempData["RollResult"] != null)
+        {
+            <h2 class="mainBottomText" id="playerRolled">@TempData["RollResult"]</h2>
+        }
     </div>
 </body>
