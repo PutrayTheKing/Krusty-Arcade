@@ -53,6 +53,17 @@
     gap: 35px;
 }
 
+.game-table {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 60%;
+    height: 100%;
+    margin-top: 1%;
+    gap: 35px;
+}
+
 .gameSpace {
     font-size: 20px;
     color: white;

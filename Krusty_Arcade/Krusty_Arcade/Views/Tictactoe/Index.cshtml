@@ -1,5 +1,53 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
+    ViewData["Title"] = "Tik Tak Toe";
 }
+
+<head>
+    <link rel="stylesheet" href="~/css/Background.css" />
+    <link rel="stylesheet" href="~/css/Games.css" />
+</head>
+
+<body>
+    <div class="bg">
+        <div class="star-field">
+            <div class="layer"></div>
+            <div class="layer"></div>
+            <div class="layer"></div>
+        </div>
+    </div>
+
+    <header class="site-header">
+        <button class="mainButton" onclick="location.href='/Home'">Return</button>
+        <h1 class="mainTitle">⚞ TIK-TAK-TOE ⚟</h1>
+        <button class="mainButton">Kredits</button>
+    </header>
+
+    <div class="site-content">
+        <div class="game-content">
+            <h2 class="mainBottomText">Player</h2>
+            <h2 class="mainBottomText" id="playerScore">0</h2>
+            <h2 class="mainBottomText" id="enemyScore">0</h2>
+            <h2 class="mainBottomText">Enemy</h2>
+        </div>
+
+        <div class="game-table">
+            <table class="gameSpace" id="gameTable">
+                <tr>
+                    <td class="gameCell" id="01"></td>
+                    <td class="gameCell" id="02"></td>
+                    <td class="gameCell" id="03"></td>
+                </tr>
+                <tr>
+                    <td class="gameCell" id="11"></td>
+                    <td class="gameCell" id="12"></td>
+                    <td class="gameCell" id="13"></td>
+                </tr>
+                <tr>
+                    <td class="gameCell" id="21"></td>
+                    <td class="gameCell" id="22"></td>
+                    <td class="gameCell" id="23"></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
