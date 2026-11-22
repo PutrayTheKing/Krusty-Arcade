@@ -101,7 +101,7 @@
                     }
                 }
                 CurrentPlayer = 'X';
-                message = "Amőba | X játékos köre következik.";
+                message = "Amőba | X játékos köre következik...";
             }
 
 
