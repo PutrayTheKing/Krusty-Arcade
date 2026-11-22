@@ -21,6 +21,10 @@
 		{
 			public List<PCards> pulledCards = new List<PCards>();
 			public List<List<PCards>> rows = new List<List<PCards>>();
+			public List<PCards> Hearts = new List<PCards>();
+			public List<PCards> Diamonds = new List<PCards>();
+			public List<PCards> Spades = new List<PCards>();
+			public List<PCards> Troff = new List<PCards>();
 
 			public void generateRows()
 			{
@@ -78,7 +82,11 @@
 				generateRows();
 
 				pulledCards.Clear();
-				foreach (var row in rows) row.Clear();
+				for (int i = 0; i < 7; i++)
+				{
+					rows[i].Clear();
+
+				}
 				for (int i = 0; i < 7; i++)
 				{
 					for (int j = 0; j <= i; j++)
@@ -136,6 +144,25 @@
 				if (r2.Count >= 12)
 				{
 					Console.WriteLine("A lista már tele van");
+				}
+				if (OsztasFuggveny(r1[0].name) == 1)
+				{
+					string suit = r1[0].name.Substring(0, 1);
+					switch (suit)
+					{
+						case "H":
+							Hearts.Add(r1[0]);
+							break;
+						case "D":
+							Diamonds.Add(r1[0]);
+							break;
+						case "S":
+							Spades.Add(r1[0]);
+							break;
+						case "C":
+							Troff.Add(r1[0]);
+							break;
+					}
 				}
 				if (Hasonlit(r1, r2))
 				{
