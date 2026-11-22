@@ -2,184 +2,158 @@
 {
     public class SolitaireModel
     {
-		public List<string> pulledCards = new List<string>();
-		public Tuple<int, int> cards;
-		
-		
-		List<string> row1 = new List<string>();
-		List<string> row2 = new List<string>();
-		List<string> row3 = new List<string>();
-		List<string> row4 = new List<string>();
-		List<string> row5 = new List<string>();
-		List<string> row6 = new List<string>();
-		List<string> row7 = new List<string>();
-
-
-
-		public string pullCard()
+		internal class PCards
 		{
-
-
-			string[] suits = { "H", "D", "S", "C" };
-			string[] values = { "Ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King" };
-
-			string card;
-			Random rnd = new Random();
-
-			do
+			public string name;
+			public bool seen;
+			public PCards(string name, bool seen = false)
 			{
+				this.name = name;
+				this.seen = seen;
+			}
+			public PCards()
+			{
+
+			}
+		}
+
+		internal class Cards
+		{
+			public List<PCards> pulledCards = new List<PCards>();
+			public List<List<PCards>> rows = new List<List<PCards>>();
+
+			public void generateRows()
+			{
+				for (int i = 0; i < 7; i++)
+				{
+					rows.Add(new List<PCards>());
+				}
+			}
+			public PCards pullCard()
+			{
+				string[] suits = { "H", "D", "S", "C" };
+				string[] values = { "Ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King" };
+				Random rnd = new Random();
+
 				if (pulledCards.Count == 52)
 				{
 					pulledCards.Clear();
 				}
 
-				card = "";
-				card += suits[rnd.Next(0, suits.Length)];
-				card += values[rnd.Next(0, values.Length)];
+				string cardName;
+				do
+				{
+					cardName = suits[rnd.Next(suits.Length)] + values[rnd.Next(values.Length)];
+				}
+
+				while (pulledCards.Any(c => c.name == cardName));
+
+				PCards card = new PCards(cardName);
+				pulledCards.Add(card);
+				return card;
+
 			}
-			while (pulledCards.Contains(card));
 
-			pulledCards.Add(card);
-
-			return card;
-		}
-
-		public void OsztasFuggveny(string card, int[] tomb, int i)
-		{
-			try
-			{
-				tomb[i] = Convert.ToInt16(card.Substring(1));
-			}
-			catch (Exception ex)
+			public int OsztasFuggveny(string card)
 			{
 				string value = card.Substring(1);
-
 				switch (value)
 				{
 					case "Ace":
-						tomb[i] = 14;
-						break;
-
-					case "King":
-						tomb[i] = 13;
-						break;
-
-					case "Queen":
-						tomb[i] = 12;
-						break;
-
+						return 1;
 					case "Jack":
-						tomb[i] = 11;
-						break;
-				}
-			}
-		}
-
-		public void Osztas()
-		{
-			List<string> DeckClone=new List<string>();
-			for (int i = 0; i < 52; i++)
-			{
-				pullCard();
-				if (i <= 27)
-				{
-					DeckClone.Add(pulledCards[i]);
+						return 11;
+					case "Queen":
+						return 12;
+					case "King":
+						return 13;
+					default:
+						return int.Parse(value);
 				}
 			}
 
-			for (int i = 0; i < 7; i++)
+			public void Osztas()
 			{
-				switch(i)
+
+				generateRows();
+
+				pulledCards.Clear();
+				foreach (var row in rows) row.Clear();
+				for (int i = 0; i < 7; i++)
 				{
-					case 0:
-						for (int j=0;j<i+1;j++)
-						{
-							row1.Add(DeckClone[0]);
-							DeckClone.RemoveAt(0);
-						}
-						break;
-					case 1:
-						for (int j = 0; j < i + 1; j++)
-						{
-							row2.Add(DeckClone[0]);
-							DeckClone.RemoveAt(0);
-						}
-						break;
-					case 2:
-						for (int j = 0; j < i + 1; j++)
-						{
-							row3.Add(DeckClone[0]);
-							DeckClone.RemoveAt(0);
-						}
-						break;
-					case 3:
-						for (int j = 0; j < i + 1; j++)
-						{
-							row4.Add(DeckClone[0]);
-							DeckClone.RemoveAt(0);
-						}
-						break;
-					case 4:
-						for (int j = 0; j < i + 1; j++)
-						{
-							row5.Add(DeckClone[0]);
-							DeckClone.RemoveAt(0);
-						}
-						break;
-					case 5:
-						for (int j = 0; j < i + 1; j++)
-						{
-							row6.Add(DeckClone[0]);
-							DeckClone.RemoveAt(0);
-						}
-						break;
-					case 6:
-						for (int j = 0; j < i + 1; j++)
-						{
-							row7.Add(DeckClone[0]);
-							DeckClone.RemoveAt(0);
-						}
-						break;
+					for (int j = 0; j <= i; j++)
+					{
+						PCards card = pullCard();
+						if (j == i) card.seen = true;
+						rows[i].Add(card);
+					}
 				}
-				
+				while (pulledCards.Count < 52)
+				{
+					pullCard();
+				}
 			}
-		}
 
-		public bool Hasonlit(string card1, string card2)
-		{
-			if (card1[0] == 'H' || card1[0] == 'D' && card2[0] == 'C' || card2[0] == 'S')
+			public bool Hasonlit(List<PCards> r1, List<PCards> r2)
 			{
-				int c1 = 0;
-				int c2 = 0;
-				if (card1.Length == 2)
+				if (r1.Count == 0)
 				{
-					c1 = int.Parse(card1.Substring(1, 1));
+					return false;
 				}
-				else
-				{
-					c1 = int.Parse(card1.Substring(1, 2));
-				}
-				if (card2.Length == 2)
-				{
-					c2 = int.Parse(card2.Substring(1, 1));
-				}
-				else
-				{
-					c2 = int.Parse(card2.Substring(1, 2));
-				}
-
-				if(c1==(c2-1))
+				if (r2.Count == 0 && OsztasFuggveny(r1[0].name) == 13)
 				{
 					return true;
 				}
+				string s1 = r1[0].name.Substring(0, 1);
+				string s2 = r2[0].name.Substring(0, 1);
 
+				bool sb1 = false;
+				bool sb2 = false;
+
+				if (s1 == "H" || s1 == "D")
+				{
+					sb1 = true;
+				}
+				if (s2 == "H" || s2 == "D")
+				{
+					sb2 = true;
+				}
+
+				if (sb1 != sb2)
+				{
+					if (OsztasFuggveny(r1[0].name) == OsztasFuggveny(r2[0].name) - 1)
+					{
+						return true;
+					}
+				}
+
+				return false;
 			}
 
-			return false;
+
+			public void Move(List<PCards> r1, List<PCards> r2)
+			{
+				if (r2.Count >= 12)
+				{
+					Console.WriteLine("A lista már tele van");
+				}
+				if (Hasonlit(r1, r2))
+				{
+					r2.Insert(0, r1[0]);
+					r1.RemoveAt(0);
+
+					if (r1.Count > 0)
+					{
+						r1[0].seen = true;
+					}
+				}
+				else
+				{
+					Console.WriteLine("Nem lehet átrakni az elemet");
+
+				}
+			}
+
 		}
-
-
-
-
 	}
 }
