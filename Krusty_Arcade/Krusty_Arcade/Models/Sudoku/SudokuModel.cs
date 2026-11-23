@@ -1,108 +1,139 @@
-﻿namespace Krusty_Arcade.Models.Sudoku
+﻿using System.Drawing;
+
+namespace Krusty_Arcade.Models.Sudoku
 {
     public class SudokuModel
     {
-        int[,] board = new int[9, 9];
+        static int size = 9;
+        int[,] board = new int[size, size];
+        Cell[,] cellBoard = new Cell[size, size];
+        int startingNumbers = 35;
+        Random rnd = new Random();
 
-        bool isRowVaild(int rowNum)
+        bool isValid(int row, int col, int num)
         {
-            List<int> currentRow = new List<int>();
-
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < size; i++)
             {
-                int item = board[rowNum, i];
-
-                if (currentRow.Contains(item))
+                if (board[row, i] == num || board[i, col] == num)
                     return false;
-
-                currentRow.Add(item);
             }
 
-            return true;
-        }
+            int boxStartRow = (row / 3) * 3;
+            int boxStartCol = (col / 3) * 3;
 
-        bool isColoumnValid(int ColoumnNum)
-        {
-            List<int> currentColoumn = new List<int>();
-
-            for (int i = 0; i < 9; i++)
+            for (int r = 0; r < 3; r++)
             {
-                int item = board[i, ColoumnNum];
-
-                if (currentColoumn.Contains(item))
-                    return false;
-
-                currentColoumn.Add(item);
-            }
-
-            return true;
-        }
-
-        bool isSquareValid(int squareRow, int squareColoumn)
-        {
-            List<int> currentSquare = new List<int>();
-
-            for (int i = 0; i < 3; i++)
-            {
-                for (int j = 0; j < 3; j++)
+                for (int c = 0; c < 3; c++)
                 {
-                    int item = board[(squareRow * 3) + i, (squareColoumn * 3) + j];
-
-                    if (currentSquare.Contains(item))
+                    if (board[boxStartRow + r, boxStartCol + c] == num)
                         return false;
-
-                    currentSquare.Add(item);
                 }
             }
 
             return true;
         }
 
-        bool isFullBoardValid()
+        bool generateBoard()
         {
-            bool valid = true;
-
-            for (int i = 0; i < 9; i++)
+            for (int row = 0; row < size; row++)
             {
-                if (!isRowVaild(i) || !isColoumnValid(i))
-                    valid = false;
-            }
-
-            for (int i = 0; i < 3; i++)
-            {
-                for (int j = 0; j < 3; j++)
+                for (int col = 0; col < size; col++)
                 {
-                    if (!isSquareValid(i, j))
-                        valid = false;
-                }
-            }
-
-            return valid;
-        }        
-
-        void generateFullBoard()
-        {
-            Random rnd = new Random();
-
-            while(!isFullBoardValid())
-            {
-                for(int i = 0; i < 9; i++)
-                {
-                    List<int> currentRow = new List<int>();
-
-                    for (int j = 0; j < 9; j++)
+                    if (board[row, col] == 0)
                     {
-                        int rand = rnd.Next(0, 10);
+                        int[] numbers = Enumerable.Range(1, 9).OrderBy(_ => rnd.Next()).ToArray();
 
-                        while(currentRow.Contains(rand))
+                        foreach (int num in numbers)
                         {
-                            rand = rnd.Next(0, 10);
+                            if (isValid(row, col, num))
+                            {
+                                board[row, col] = num;
+
+                                if (generateBoard())
+                                    return true;
+
+                                board[row, col] = 0;
+                            }
                         }
-                        
-                        board[i, j] = rand;
+
+                        return false;
                     }
                 }
             }
+
+            return true;
         }
+
+        void removeNumbers()
+        {
+            startingNumbers = Math.Clamp(startingNumbers, 17, 81);
+            int cellsToRemove = (size * size) - startingNumbers;
+
+            var positions = Enumerable.Range(0, size * size)
+                .OrderBy(_ => rnd.Next())
+                .ToList();
+
+            foreach (int pos in positions)
+            {
+                if (cellsToRemove <= 0)
+                    break;
+
+                int row = pos / size;
+                int col = pos % size;
+                int backup = board[row, col];
+
+                board[row, col] = 0;
+
+                if (countSolutions(limit: 2) == 1)
+                {
+                    cellsToRemove--;
+                }
+                else
+                {
+                    board[row, col] = backup;
+                }
+            }
+        }
+
+        int countSolutions(int limit)
+        {
+            for (int row = 0; row < size; row++)
+            {
+                for (int col = 0; col < size; col++)
+                {
+                    if (board[row, col] == 0)
+                    {
+                        int count = 0;
+                        for (int num = 1; num <= 9; num++)
+                        {
+                            if (isValid(row, col, num))
+                            {
+                                board[row, col] = num;
+                                count += countSolutions(limit - count);
+                                board[row, col] = 0;
+
+                                if (count >= limit)
+                                    return count;
+                            }
+                        }
+                        return count;
+                    }
+                }
+            }
+
+            return 1; 
+        }
+
+        void generateCellBoard()
+        {
+            for (int i = 0; i < size; i++)
+            {
+                for (int j = 0; j < size; j++)
+                {
+                    cellBoard[i, j] = new Cell(true, board[i,j]);
+                }
+            }
+        }
+
     }
 }
