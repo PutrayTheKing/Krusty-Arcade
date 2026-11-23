@@ -1,5 +1,82 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
+    ViewData["Title"] = "Solitaire";
+}
+
+<head>
+    <link rel="stylesheet" href="~/css/Background.css" />
+    <link rel="stylesheet" href="~/css/Games.css" />
+</head>
+
+<body>
+    <div class="bg">
+        <div class="star-field">
+            <div class="layer"></div>
+            <div class="layer"></div>
+            <div class="layer"></div>
+        </div>
+    </div>
+
+    <header class="site-header">
+        <button class="mainButton" onclick="location.href='/Home'">Return</button>
+        <h1 class="mainTitle">⚞ SOLITAIRE ⚟</h1>
+        <button class="mainButton">Timer: <span id="timer">00:00</span></button>
+    </header>
+
+    <div class="site-content-solitaire">
+        <div class="talon">
+            <button class="covered-deck card-slot">
+                <span class="slot-label">Talon</span>
+            </button>
+            <button class="drawn-card card-slot">
+                <span class="slot-label">Drawn Card</span>
+            </button>
+        </div>
+
+        <div class="game-space-solitaire">
+            @for (int i = 0; i < 7; i++)
+            {
+                <div class="play-decks">
+                    @for (int j = 0; j < 12; j++)
+                    {
+                        <button class="cards" id="card-@i-@j">
+                            <span class="card-corner">A♠</span>
+                            <span class="card-center">♠</span>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="decks">
+            <button class="deck card-slot">♠</button>
+            <button class="deck card-slot">♥</button>
+            <button class="deck card-slot">♣</button>
+            <button class="deck card-slot">♦</button>
+            <button class="mainButton">Hint</button>
+        </div>
+    </div>
+</body>
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            let seconds = 0;
+            const display = document.getElementById("timer");
+            if (!display) return;
+
+            const el = display;
+
+            function renderTime() {
+                const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
+                const secs = String(seconds % 60).padStart(2, "0");
+                el.textContent = `${mins}:${secs}`;
+            }
+
+            renderTime();
+
+            setInterval(() => {
+                seconds++;
+                renderTime();
+            }, 1000);
+        });
+    </script>
 }
