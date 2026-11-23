@@ -1,4 +1,6 @@
-﻿namespace Krusty_Arcade.Models.Solitaire
+﻿using static Krusty_Arcade.Models.Solitaire.SolitaireModel;
+
+namespace Krusty_Arcade.Models.Solitaire
 {
     public class SolitaireModel
     {
@@ -78,7 +80,7 @@
 
 			public void Osztas()
 			{
-
+				rows.Clear();
 				generateRows();
 
 				pulledCards.Clear();
@@ -92,7 +94,10 @@
 					for (int j = 0; j <= i; j++)
 					{
 						PCards card = pullCard();
-						if (j == i) card.seen = true;
+						if (j == 0)
+						{
+							card.seen = true;
+						}
 						rows[i].Add(card);
 					}
 				}
@@ -100,19 +105,21 @@
 				{
 					pullCard();
 				}
+				pulledCards.RemoveRange(0, 28);
 			}
 
-			public bool Hasonlit(List<PCards> r1, List<PCards> r2)
+			public bool Hasonlit(PCards r1, List<PCards> r2)
 			{
-				if (r1.Count == 0)
+
+				if (r2.Count == 0)
 				{
+					if(OsztasFuggveny(r1.name) == 13)
+					{
+						return true;
+					}
 					return false;
 				}
-				if (r2.Count == 0 && OsztasFuggveny(r1[0].name) == 13)
-				{
-					return true;
-				}
-				string s1 = r1[0].name.Substring(0, 1);
+				string s1 = r1.name.Substring(0, 1);
 				string s2 = r2[0].name.Substring(0, 1);
 
 				bool sb1 = false;
@@ -129,7 +136,7 @@
 
 				if (sb1 != sb2)
 				{
-					if (OsztasFuggveny(r1[0].name) == OsztasFuggveny(r2[0].name) - 1)
+					if (OsztasFuggveny(r1.name) == OsztasFuggveny(r2[0].name) - 1)
 					{
 						return true;
 					}
@@ -138,47 +145,134 @@
 				return false;
 			}
 
-
-			public void Move(List<PCards> r1, List<PCards> r2)
+			public void whatSuit(PCards card)
 			{
-				if (r2.Count >= 12)
-				{
-					Console.WriteLine("A lista már tele van");
-				}
-				if (OsztasFuggveny(r1[0].name) == 1)
-				{
-					string suit = r1[0].name.Substring(0, 1);
+				
+					string suit = card.name.Substring(0, 1);
 					switch (suit)
 					{
 						case "H":
-							Hearts.Add(r1[0]);
+							Hearts.Add(card);
 							break;
 						case "D":
-							Diamonds.Add(r1[0]);
+							Diamonds.Add(card);
 							break;
 						case "S":
-							Spades.Add(r1[0]);
+							Spades.Add(card);
 							break;
 						case "C":
-							Troff.Add(r1[0]);
+							Troff.Add(card);
 							break;
 					}
-				}
-				if (Hasonlit(r1, r2))
-				{
-					r2.Insert(0, r1[0]);
-					r1.RemoveAt(0);
+				
+			}
 
-					if (r1.Count > 0)
+			public bool Move(PCards r1, List<PCards> r1list, List<PCards> r2)
+			{
+				if (OsztasFuggveny(r1.name) == 1)
+				{
+					whatSuit(r1);
+					r1list.Remove(r1);
+					if (r1list.Count > 0)
 					{
-						r1[0].seen = true;
+						r1list[0].seen = true;
 					}
+					return true;
 				}
 				else
 				{
-					Console.WriteLine("Nem lehet átrakni az elemet");
+					if (r2.Count >= 12)
+					{
+						return false;
+					}
 
+					if (Hasonlit(r1, r2))
+					{
+						int indOf = r1list.IndexOf(r1);
+						for (int i = indOf; 0 <= i;i--)
+						{
+							r2.Insert(0, r1list[i]);
+							r1list.RemoveAt(i);
+						}
+						
+
+						if (r1list.Count > 0)
+						{
+							r1list[0].seen = true;
+						}
+						return true;
+					}
+					else
+					{
+						return false;
+
+					}
 				}
+			}
+			public int goodRowIndex = 0;
+			public bool cardClick(PCards card)
+			{
+				int rowIndex = -1;
+				for (int i = 0; i < 7; i++) 
+				{
+						if (rows[i].Contains(card))
+						{
+							rowIndex = i;
+						}
+					
+				}
+				if(rowIndex==-1 || !card.seen)
+				{
+					return false;
+				}
+				if(card.seen)
+				{
+					for(int i = 0;i < rows.Count; i++)
+					{
+						//if (i!=rowIndex && Move(card, rows[rowIndex], rows[i]))
+						//{
+						//	goodRowIndex = i;
+						//	if (goodRowIndex == 6)
+						//	{
+						//		goodRowIndex = 0;
+						//	}
+						//	return true;	
+						//}
+						int target = (goodRowIndex + i) % rows.Count;
+						if (target != rowIndex && Move(card, rows[rowIndex], rows[target]))
+						{
+							goodRowIndex = (target + 1) % rows.Count;
+							return true;
+						}
+					}
+					
+				}
+				return false;
+			}
+
+			public bool talonClick()
+			{
+				if(pulledCards.Count==0)
+				{
+					return false;
+				}
+				pulledCards[0].seen = true;
+				if (pulledCards[0].seen)
+				{
+					for(int i=0;i<7;i++)
+					{
+						if (Hasonlit(pulledCards[0], rows[i]))
+						{
+							rows[i].Insert(0, pulledCards[0]);
+							pulledCards.RemoveAt(0);
+							return true;
+						}
+					}
+				}
+				PCards top = pulledCards[0];
+				pulledCards.RemoveAt(0);
+				pulledCards.Add(top);
+				return false;
 			}
 
 		}
