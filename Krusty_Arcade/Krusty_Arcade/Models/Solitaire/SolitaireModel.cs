@@ -229,15 +229,7 @@ namespace Krusty_Arcade.Models.Solitaire
 				{
 					for(int i = 0;i < rows.Count; i++)
 					{
-						//if (i!=rowIndex && Move(card, rows[rowIndex], rows[i]))
-						//{
-						//	goodRowIndex = i;
-						//	if (goodRowIndex == 6)
-						//	{
-						//		goodRowIndex = 0;
-						//	}
-						//	return true;	
-						//}
+						
 						int target = (goodRowIndex + i) % rows.Count;
 						if (target != rowIndex && Move(card, rows[rowIndex], rows[target]))
 						{
