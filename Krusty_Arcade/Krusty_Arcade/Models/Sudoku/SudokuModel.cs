@@ -1,4 +1,5 @@
-﻿using System.Drawing;
+﻿using System.ComponentModel;
+using System.Drawing;
 
 namespace Krusty_Arcade.Models.Sudoku
 {
@@ -8,6 +9,7 @@ namespace Krusty_Arcade.Models.Sudoku
         int[,] board = new int[size, size];
         Cell[,] cellBoard = new Cell[size, size];
         int startingNumbers = 35;
+        int selectedNumber = 0;
         Random rnd = new Random();
 
         bool isValid(int row, int col, int num)
@@ -131,6 +133,21 @@ namespace Krusty_Arcade.Models.Sudoku
                 for (int j = 0; j < size; j++)
                 {
                     cellBoard[i, j] = new Cell(true, board[i,j]);
+                }
+            }
+        }
+
+        void placeOrRemoveNumber(int row, int col)
+        {
+            if (!cellBoard[row, col].isDefault)
+            {
+                if (cellBoard[row, col].value != selectedNumber)
+                {
+                    cellBoard[row, col].value = selectedNumber;
+                }
+                else
+                {
+                    cellBoard[row, col].value = 0;
                 }
             }
         }
