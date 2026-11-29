@@ -4,7 +4,7 @@ namespace Krusty_Arcade.Models.Solitaire
 {
     public class SolitaireModel
     {
-		internal class PCards
+		public class PCards
 		{
 			public string name;
 			public bool seen;
@@ -19,14 +19,14 @@ namespace Krusty_Arcade.Models.Solitaire
 			}
 		}
 
-		internal class Cards
+		public class Cards
 		{
-			public List<PCards> pulledCards = new List<PCards>();
-			public List<List<PCards>> rows = new List<List<PCards>>();
-			public List<PCards> Hearts = new List<PCards>();
-			public List<PCards> Diamonds = new List<PCards>();
-			public List<PCards> Spades = new List<PCards>();
-			public List<PCards> Troff = new List<PCards>();
+			public List<PCards> pulledCards { get; set; } = new List<PCards>();
+			public List<List<PCards>> rows { get; set; } = new List<List<PCards>>();
+			public List<PCards> Hearts { get; set; } = new List<PCards>();
+			public List<PCards> Diamonds { get; set; } = new List<PCards>();
+			public List<PCards> Spades { get; set; } = new List<PCards>();
+			public List<PCards> Troff { get; set; } = new List<PCards>();
 
 			public void generateRows()
 			{
@@ -81,6 +81,10 @@ namespace Krusty_Arcade.Models.Solitaire
 			public void Osztas()
 			{
 				rows.Clear();
+				Hearts.Clear();
+				Spades.Clear();
+				Diamonds.Clear();
+				Troff.Clear();
 				generateRows();
 
 				pulledCards.Clear();
@@ -145,25 +149,75 @@ namespace Krusty_Arcade.Models.Solitaire
 				return false;
 			}
 
-			public void whatSuit(PCards card)
+			public bool whatSuit(PCards card)
 			{
 				
 					string suit = card.name.Substring(0, 1);
 					switch (suit)
 					{
 						case "H":
-							Hearts.Add(card);
+							if(OsztasFuggveny(card.name)==1)
+							{
+								Hearts.Add(card);
+								return true;
+							}
+							else
+							{
+								if(Hearts.Count+1==OsztasFuggveny(card.name))
+								{
+									Hearts.Add(card);
+									return true;
+								}
+							}
 							break;
 						case "D":
-							Diamonds.Add(card);
+							if (OsztasFuggveny(card.name) == 1)
+							{
+								Diamonds.Add(card);
+								return true;
+							}
+							else
+							{
+								if (Diamonds.Count + 1 == OsztasFuggveny(card.name))
+								{
+									Diamonds.Add(card);
+									return true;
+								}
+							}
 							break;
 						case "S":
-							Spades.Add(card);
+							if (OsztasFuggveny(card.name) == 1)
+							{
+								Spades.Add(card);
+								return true;
+							}
+							else
+							{
+								if (Spades.Count + 1 == OsztasFuggveny(card.name))
+								{
+									Spades.Add(card);
+									return true;
+								}
+							}
 							break;
 						case "C":
-							Troff.Add(card);
+							if (OsztasFuggveny(card.name) == 1)
+							{
+								Troff.Add(card);
+								return true;
+							}
+							else
+							{
+								if (Troff.Count + 1 == OsztasFuggveny(card.name))
+								{
+									Troff.Add(card);
+									return true;
+								}
+							}
 							break;
+						
 					}
+				return false;
 				
 			}
 
@@ -179,9 +233,18 @@ namespace Krusty_Arcade.Models.Solitaire
 					}
 					return true;
 				}
+				if (r1list.Count > 0 && r1list[0] == r1 && whatSuit(r1))
+				{
+					r1list.Remove(r1);
+					if (r1list.Count > 0)
+					{
+						r1list[0].seen = true;
+					}
+					return true;
+				}
 				else
 				{
-					if (r2.Count >= 12)
+					if (r2.Count >= 19)
 					{
 						return false;
 					}
@@ -251,6 +314,17 @@ namespace Krusty_Arcade.Models.Solitaire
 				pulledCards[0].seen = true;
 				if (pulledCards[0].seen)
 				{
+					if (OsztasFuggveny(pulledCards[0].name)==1)
+					{
+						whatSuit(pulledCards[0]);
+						pulledCards.RemoveAt(0);
+						return true;
+					}
+					if (whatSuit(pulledCards[0]))
+					{
+						pulledCards.RemoveAt(0);
+						return true;
+					}
 					for(int i=0;i<7;i++)
 					{
 						if (Hasonlit(pulledCards[0], rows[i]))
