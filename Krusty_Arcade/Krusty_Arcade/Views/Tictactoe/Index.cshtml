@@ -19,37 +19,62 @@
     <header class="site-header">
         <button class="mainButton" onclick="location.href='/Home'">Return</button>
         <h1 class="mainTitle">⚞ TIK-TAK-TOE ⚟</h1>
-        <button class="mainButton" onclick="location.href='/Statistics'">Statistiks</button>
+        <button class="mainButton">Kredits</button>
     </header>
 
     <div class="site-content">
         <div class="game-content">
             <h2 class="mainBottomText">Player</h2>
-            <h2 class="mainBottomText" id="playerScore">0</h2>
-            <h2 class="mainBottomText" id="enemyScore">0</h2>
+            <h2 class="mainBottomText" id="playerScore">@ViewData["PlayerScore"]</h2>
+            <a class="mainBottomText" asp-area="" asp-controller="TicTacToe" asp-action="ResetGame">Reset Game</a>
+            <h2 class="mainBottomText" id="enemyScore">@ViewData["EnemyScore"]</h2>
             <h2 class="mainBottomText">Enemy</h2>
         </div>
 
         <div class="game-table">
             <table class="gameSpace" id="gameTable">
                 <tr>
-                    <td class="gameCell" id="01"></td>
-                    <td class="gameCell" id="02"></td>
-                    <td class="gameCell" id="03"></td>
+                    <td class="gameCell" id="01">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="TicTacToe" asp-action="MakeAMove1">@ViewData["cell00"] </a>
+                    </td>
+
+                    <td class="gameCell" id="02">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="TicTacToe" asp-action="MakeAMove2">@ViewData["cell01"] </a>
+                    </td>
+
+                    <td class="gameCell" id="03">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="TicTacToe" asp-action="MakeAMove3">@ViewData["cell02"] </a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="gameCell" id="11">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="TicTacToe" asp-action="MakeAMove4">@ViewData["cell10"]  </a>
+                    </td>
+
+                    <td class="gameCell" id="12">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="TicTacToe" asp-action="MakeAMove5">@ViewData["cell11"]  </a>
+                    </td>
+
+                    <td class="gameCell" id="13">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="TicTacToe" asp-action="MakeAMove6">@ViewData["cell12"]  </a>
+                    </td>
                 </tr>
                 <tr>
-                    <td class="gameCell" id="11"></td>
-                    <td class="gameCell" id="12"></td>
-                    <td class="gameCell" id="13"></td>
-                </tr>
-                <tr>
-                    <td class="gameCell" id="21"></td>
-                    <td class="gameCell" id="22"></td>
-                    <td class="gameCell" id="23"></td>
+                    <td class="gameCell" id="21">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="TicTacToe" asp-action="MakeAMove7">@ViewData["cell20"] </a>
+                    </td>
+
+                    <td class="gameCell" id="22">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="TicTacToe" asp-action="MakeAMove8">@ViewData["cell21"] </a>
+                    </td>
+
+                    <td class="gameCell" id="23">
+                        <a class="nav-link text-dark" asp-area="" asp-controller="TicTacToe" asp-action="MakeAMove9">@ViewData["cell22"] </a>
+                    </td>
                 </tr>
             </table>
         </div>
-
         <div class="game-content">
             <button class="mainButton">New Game</button>
         </div>
