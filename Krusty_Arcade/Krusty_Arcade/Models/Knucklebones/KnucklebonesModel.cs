@@ -1,91 +1,89 @@
-﻿namespace Krusty_Arcade.Models.Knucklebones
+﻿using System.Text.Json.Serialization;
+
+namespace Krusty_Arcade.Models.Knucklebones
 {
     public class KnucklebonesModel
     {
-        int playerScore;
-        int enemyScore;
-        int[,] playerGameSpace = new int[3, 3];
-        int[,] enemyGameSpace = new int[3, 3];
+        public int[] PlayerBoard { get; set; } = new int[9];
+        public int[] EnemyBoard { get; set; } = new int[9];
 
-        // Resets both 3x3 boards, clears scores, and starts a fresh round automatically
-        void ResetGameState()
+        public int? RolledDie { get; set; }
+        public bool IsPlayerTurn { get; set; } = true;
+        public string? StatusMessage { get; set; }
+        public string? LastMatchSummary { get; set; }
+
+        [JsonIgnore]
+        public int PlayerScore => CalculateTotalScore(ToGrid(PlayerBoard));
+
+        [JsonIgnore]
+        public int EnemyScore => CalculateTotalScore(ToGrid(EnemyBoard));
+
+        public static int[,] ToGrid(int[] flat)
         {
-
+            var grid = new int[3, 3];
+            for (int r = 0; r < 3; r++)
+            {
+                for (int c = 0; c < 3; c++)
+                {
+                    grid[r, c] = flat[r * 3 + c];
+                }
+            }
+            return grid;
         }
 
-        int Roll()
+        public static int[] FromGrid(int[,] grid)
         {
-            return Random.Shared.Next(1, 7);
+            var flat = new int[9];
+            for (int r = 0; r < 3; r++)
+            {
+                for (int c = 0; c < 3; c++)
+                {
+                    flat[r * 3 + c] = grid[r, c];
+                }
+            }
+            return flat;
         }
 
-        // Advances the turn to the opposing player or opponent AI
-        void SwitchTurn()
+        public int GetRowScoreForPlayer(int rowIndex)
         {
-
+            int[] row = { PlayerBoard[rowIndex * 3], PlayerBoard[rowIndex * 3 + 1], PlayerBoard[rowIndex * 3 + 2] };
+            return CalculateRowScore(row);
         }
 
-        // Checks if either player's 3x3 board is completely full to trigger game over
-        bool IsBoardFull(int[,] board)
+        public int GetRowScoreForEnemy(int rowIndex)
         {
-
+            int[] row = { EnemyBoard[rowIndex * 3], EnemyBoard[rowIndex * 3 + 1], EnemyBoard[rowIndex * 3 + 2] };
+            return CalculateRowScore(row);
         }
 
-        // Evaluates final scores, records the winner, and calls ResetGameState() for the next match
-        MatchResult EndGame()
+        public static int CalculateRowScore(int[] row)
         {
+            int total = 0;
+            for (int i = 0; i < row.Length; i++)
+            {
+                int val = row[i];
+                if (val == 0) continue;
 
+                int countInRow = 0;
+                for (int j = 0; j < row.Length; j++)
+                {
+                    if (row[j] == val) countInRow++;
+                }
+
+                total += val * countInRow;
+            }
+            return total;
         }
 
-
-        // --- Board Placement & Row Combat Mechanics ---
-
-                // Validates whether a die can be placed into the chosen row index (0 to 2)
-        bool CanPlaceDieInRow(int[,] board, int rowIndex)
-        {
-            
-        }
-
-        // Places the rolled die into the next open slot in the selected row
-        void PlaceDieInRow(int[,] board, int rowIndex, int dieValue)
-        {
-
-        }
-
-        // Removes all dice matching dieValue from the opponent's matching row
-        int DestroyMatchingOpponentDiceInRow(int[,] opponentBoard, int rowIndex, int dieValue)
-        {
-
-        }
-
-        // Compacts remaining dice along a row after opponent dice are destroyed
-        void CompactRow(int[,] board, int rowIndex)
-        {
-
-        }
-
-        int CalculateRowScore(int[] row)
+        public static int CalculateTotalScore(int[,] board)
         {
             int sum = 0;
-            foreach (int score in row)
+            for (int r = 0; r < 3; r++)
             {
-                sum += score;
+                int[] row = { board[r, 0], board[r, 1], board[r, 2] };
+                sum += CalculateRowScore(row);
             }
             return sum;
-        }
-
-        // Sums all three row scores to return a player's total board score
-        int CalculateTotalScore(int[,] board)
-        {
-
-        }
-
-
-        // --- Opponent AI ---
-
-                // Chooses the best row (0 to 2) for the AI based on destroying opponent dice or maximizing own score
-        int ChooseAiRow(int[,] aiBoard, int[,] playerBoard, int rolledDie)
-        {
-
         }
     }
 }

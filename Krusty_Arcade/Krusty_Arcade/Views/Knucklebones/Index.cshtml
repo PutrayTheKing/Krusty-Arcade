@@ -1,8 +1,8 @@
-﻿@{
-    ViewData["Title"] = "Knuklebones";
+﻿@model Krusty_Arcade.Models.Knucklebones.KnucklebonesModel
+@{
+    ViewData["Title"] = "Knukklebones";
+    bool canPickRow = Model.RolledDie.HasValue && Model.IsPlayerTurn;
 }
-
-@* @model Krusty_Arcade.Models.Knucklebones.KnucklebonesModel; *@
 
 <head>
     <link rel="stylesheet" href="~/css/Background.css" />
@@ -19,72 +19,107 @@
     </div>
 
     <header class="site-header">
-        <button class="mainButton" onclick="location.href='/Home'">Return</button>
-        <h1 class="mainTitle">⚞ KNUKLEBONES ⚟</h1>
-        <button class="mainButton" onclick="location.href='/Statistics'">Statistiks</button>
+        <button type="button" class="mainButton" onclick="location.href='/Home'">Return</button>
+        <h1 class="mainTitle">⚞ KNUKKLEBONES ⚟</h1>
+        <button type="button" class="mainButton" onclick="location.href='/Statistics'">Statistics</button>
     </header>
 
     <div class="site-content">
         <div class="game-content">
             <h2 class="mainBottomText">Player</h2>
-            <h2 class="mainBottomText" id="playerScore">0</h2>
-            <h2 class="mainBottomText" id="enemyScore">0</h2>
+            <h2 class="mainBottomText" id="playerScore">@Model.PlayerScore</h2>
+            <h2 class="mainBottomText" id="enemyScore">@Model.EnemyScore</h2>
             <h2 class="mainBottomText">Enemy</h2>
         </div>
 
-        <div class="game-content">
+        <div class="boardsRow">
+            <div class="rowActionColumn">
+                @for (int r = 0; r < 3; r++)
+                {
+                    bool rowHasSpace = false;
+                    for (int c = 0; c < 3; c++)
+                    {
+                        if (Model.PlayerBoard[r * 3 + c] == 0)
+                        {
+                            rowHasSpace = true;
+                            break;
+                        }
+                    }
+
+                    <div class="rowActionSlot">
+                        <form asp-area="" asp-controller="Knucklebones" asp-action="PlaceDieAction" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="rowIndex" value="@r" />
+                            <button type="submit"
+                                    class="mainButton"
+                                    id="placeRowBtn_@r"
+                                @(canPickRow && rowHasSpace ? "" : "disabled")>
+                                Row @(r + 1)
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+
             <table class="gameSpace" id="playerTable">
-                <tr>
-                    <td class="gameCell"><button class="gameButton" id="p11"></button></td>
-                    <td class="gameCell"><button class="gameButton" id="p12"></button></td>
-                    <td class="gameCell"><button class="gameButton" id="p13"></button></td>
-                    <td class="rowSumCell"><p id="rowSum">0</p></td>
-                </tr>
-                <tr>
-                    <td class="gameCell"><button class="gameButton" id="p21"></button></td>
-                    <td class="gameCell"><button class="gameButton" id="p22"></button></td>
-                    <td class="gameCell"><button class="gameButton" id="p23"></button></td>
-                    <td class="rowSumCell"><p id="rowSum">0</p></td>
-                </tr>
-                <tr>
-                    <td class="gameCell"><button class="gameButton" id="p11"></button></td>
-                    <td class="gameCell"><button class="gameButton" id="p12"></button></td>
-                    <td class="gameCell"><button class="gameButton" id="p13"></button></td>
-                    <td class="rowSumCell"><p id="rowSum">0</p></td>
-                </tr>
+                @for (int r = 0; r < 3; r++)
+                {
+                    <tr>
+                        @for (int c = 0; c < 3; c++)
+                        {
+                            int val = Model.PlayerBoard[r * 3 + c];
+                            <td class="gameCell">
+                                <span class="gameButton" id="p_@(r)_@(c)">@(val == 0 ? "" : val.ToString())</span>
+                            </td>
+                        }
+                        <td class="rowSumCell">
+                            <p id="playerRowSum_@r">@Model.GetRowScoreForPlayer(r)</p>
+                        </td>
+                    </tr>
+                }
             </table>
 
             <table class="gameSpace" id="enemyTable">
-                <tr>
-                    <td class="rowSumCell"><p id="rowSum">0</p></td>
-                    <td class="gameCell"><button class="gameButton" id="pe01"></button></td>
-                    <td class="gameCell"><button class="gameButton" id="pe02"></button></td>
-                    <td class="gameCell"><button class="gameButton" id="pe03"></button></td>
-                </tr>
-                <tr>
-                    <td class="rowSumCell"><p id="rowSum">0</p></td>
-                    <td class="gameCell"><button class="gameButton" id="pe11"></button></td>
-                    <td class="gameCell"><button class="gameButton" id="pe12"></button></td>
-                    <td class="gameCell"><button class="gameButton" id="pe13"></button></td>
-                </tr>
-                <tr>
-                    <td class="rowSumCell"><p id="rowSum">0</p></td>
-                    <td class="gameCell"><button class="gameButton" id="pe21"></button></td>
-                    <td class="gameCell"><button class="gameButton" id="pe22"></button></td>
-                    <td class="gameCell"><button class="gameButton" id="pe23"></button></td>
-                </tr>
+                @for (int r = 0; r < 3; r++)
+                {
+                    <tr>
+                        <td class="rowSumCell">
+                            <p id="enemyRowSum_@r">@Model.GetRowScoreForEnemy(r)</p>
+                        </td>
+                        @for (int c = 0; c < 3; c++)
+                        {
+                            int val = Model.EnemyBoard[r * 3 + c];
+                            <td class="gameCell">
+                                <span class="gameButton" id="e_@(r)_@(c)">@(val == 0 ? "" : val.ToString())</span>
+                            </td>
+                        }
+                    </tr>
+                }
             </table>
         </div>
     </div>
-    <div class="game-content-2">
+
+    <div class="game-content-3">
         <form asp-area="" asp-controller="Knucklebones" asp-action="RollAction" method="post">
             @Html.AntiForgeryToken()
-            <button type="submit" class="mainButton">Roll</button>
+            <button type="submit" class="mainButton" id="rollButton" @(Model.RolledDie.HasValue ? "disabled" : "")>Roll</button>
         </form>
 
-        @if (TempData["RollResult"] != null)
+        @if (Model.RolledDie.HasValue)
         {
-            <h2 class="mainBottomText" id="playerRolled">@TempData["RollResult"]</h2>
+            <h2 class="mainBottomText" id="playerRolled">@Model.RolledDie.Value</h2>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+        {
+            <p class="mainBottomText" id="statusMessage">@Model.StatusMessage</p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.LastMatchSummary))
+        {
+            <div class="game-content">
+                <p class="mainBottomText" id="lastMatchSummary">@Model.LastMatchSummary</p>
+            </div>
         }
     </div>
 </body>
