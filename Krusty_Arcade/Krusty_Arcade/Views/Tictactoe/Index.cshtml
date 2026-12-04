@@ -19,14 +19,13 @@
     <header class="site-header">
         <button class="mainButton" onclick="location.href='/Home'">Return</button>
         <h1 class="mainTitle">⚞ TIK-TAK-TOE ⚟</h1>
-        <button class="mainButton">Kredits</button>
+        <button type="button" class="mainButton" onclick="location.href='/Statistics'">Statistiks</button>
     </header>
 
     <div class="site-content">
         <div class="game-content">
             <h2 class="mainBottomText">Player</h2>
             <h2 class="mainBottomText" id="playerScore">@ViewData["PlayerScore"]</h2>
-            <a class="mainBottomText" asp-area="" asp-controller="TicTacToe" asp-action="ResetGame">Reset Game</a>
             <h2 class="mainBottomText" id="enemyScore">@ViewData["EnemyScore"]</h2>
             <h2 class="mainBottomText">Enemy</h2>
         </div>
@@ -75,8 +74,15 @@
                 </tr>
             </table>
         </div>
-        <div class="game-content">
+        <div class="game-content-3">
             <button class="mainButton">New Game</button>
+@*             @if (!string.IsNullOrWhiteSpace(Model.LastMatchSummary))
+            {
+                <div class="game-content">
+                    <p class="mainBottomText" id="lastMatchSummary">@Model.LastMatchSummary</p>
+                </div>
+            } *@
+            <a class="mainButton" asp-area="" asp-controller="TicTacToe" asp-action="ResetGame">Reset Game</a>
         </div>
     </div>
 </body>
