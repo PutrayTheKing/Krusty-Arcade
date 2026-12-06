@@ -1,12 +1,41 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Krusty_Arcade.Models.Solitaire;
+using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
 
 namespace Krusty_Arcade.Controllers.Solitaire
 {
     public class SolitaireController : Controller
     {
-        public IActionResult Index()
-        {
-            return View();
-        }
-    }
+		private const string SessionKey = "SolitaireGame";
+
+		private SolitaireModel.Cards GetGame()
+		{
+			var json = HttpContext.Session.GetString(SessionKey);
+			if (!string.IsNullOrEmpty(json))
+			{
+				var saved = JsonSerializer.Deserialize<SolitaireModel.Cards>(json);
+				if (saved != null) return saved;
+			}
+
+			var newGame = new SolitaireModel.Cards();
+			newGame.Osztas();
+			SaveGame(newGame);
+			return newGame;
+		}
+
+		private void SaveGame(SolitaireModel.Cards game)
+		{
+			HttpContext.Session.SetString(SessionKey, JsonSerializer.Serialize(game));
+		}
+
+
+		[HttpGet]
+		public IActionResult Index()
+		{
+			var game = new SolitaireModel.Cards();
+			game.Osztas();
+			SaveGame(game);
+			return View();
+		}
+	}
 }
