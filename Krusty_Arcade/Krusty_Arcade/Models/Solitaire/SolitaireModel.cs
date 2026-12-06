@@ -6,14 +6,15 @@ namespace Krusty_Arcade.Models.Solitaire
     {
 		public class PCards
 		{
-			public string name;
-			public bool seen;
+			public string name { get; set; } = "";
+			public bool seen { get; set; }
+
 			public PCards(string name, bool seen = false)
 			{
 				this.name = name;
 				this.seen = seen;
 			}
-			public PCards()
+			public PCards() 
 			{
 
 			}
@@ -27,6 +28,7 @@ namespace Krusty_Arcade.Models.Solitaire
 			public List<PCards> Diamonds { get; set; } = new List<PCards>();
 			public List<PCards> Spades { get; set; } = new List<PCards>();
 			public List<PCards> Troff { get; set; } = new List<PCards>();
+			public int goodRowIndex { get; set; } = 0;
 
 			public void generateRows()
 			{
@@ -272,7 +274,7 @@ namespace Krusty_Arcade.Models.Solitaire
 					}
 				}
 			}
-			public int goodRowIndex = 0;
+
 			public bool cardClick(PCards card)
 			{
 				int rowIndex = -1;
@@ -305,39 +307,68 @@ namespace Krusty_Arcade.Models.Solitaire
 				return false;
 			}
 
-			public bool talonClick()
+			
+
+			public void NextTalonCard()
 			{
-				if(pulledCards.Count==0)
+				if (pulledCards.Count == 0)
 				{
-					return false;
+					return;
 				}
-				pulledCards[0].seen = true;
-				if (pulledCards[0].seen)
+
+				if (!pulledCards[0].seen)
 				{
-					if (OsztasFuggveny(pulledCards[0].name)==1)
-					{
-						whatSuit(pulledCards[0]);
-						pulledCards.RemoveAt(0);
-						return true;
-					}
-					if (whatSuit(pulledCards[0]))
-					{
-						pulledCards.RemoveAt(0);
-						return true;
-					}
-					for(int i=0;i<7;i++)
-					{
-						if (Hasonlit(pulledCards[0], rows[i]))
-						{
-							rows[i].Insert(0, pulledCards[0]);
-							pulledCards.RemoveAt(0);
-							return true;
-						}
-					}
+					pulledCards[0].seen = true;
+					return;
 				}
+
 				PCards top = pulledCards[0];
 				pulledCards.RemoveAt(0);
 				pulledCards.Add(top);
+				pulledCards[0].seen = true;
+			}
+
+			public bool PlayTalonCard()
+			{
+				if (pulledCards.Count == 0 || !pulledCards[0].seen)
+				{
+					return false;
+				}
+
+				if (whatSuit(pulledCards[0]))
+				{
+					pulledCards.RemoveAt(0);
+					if (pulledCards.Count > 0)
+					{
+						pulledCards[0].seen = true;
+					}
+					return true;
+				}
+
+				for (int i = 0; i < 7; i++)
+				{
+					if (Hasonlit(pulledCards[0], rows[i]))
+					{
+						rows[i].Insert(0, pulledCards[0]);
+						pulledCards.RemoveAt(0);
+						if (pulledCards.Count > 0)
+						{
+							pulledCards[0].seen = true;
+						}
+						return true;
+					}
+				}
+
+				return false;
+			}
+
+			public bool IsGameWon()
+			{
+				if(Hearts.Count == 13 && Diamonds.Count == 13 && Spades.Count == 13 && Troff.Count == 13)
+				{
+					return true;
+				}
+
 				return false;
 			}
 
