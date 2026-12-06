@@ -2,9 +2,14 @@
 {
     public class TictactoeModel
     {
+        private const char EmptyCell = '\u00A0';
+
         public char[,] Board { get; set; }
         public char CurrentPlayer { get; set; }
-        public string message { get; set; }
+        public string Message { get; set; }
+        public int PlayerScore { get; set; }
+        public int EnemyScore { get; set; }
+        public bool IsGameOver { get; set; }
 
         public TictactoeModel()
         {
@@ -13,12 +18,12 @@
             {
                 for (int j = 0; j < 3; j++)
                 {
-                    Board[i, j] = ' ';
+                    Board[i, j] = EmptyCell;
                 }
             }
 
             CurrentPlayer = 'X';
-            message = "Amőba | X játékos köre következik.";
+            Message = "Amőba | X játékos köre következik.";
         }
 
         public bool CheckWin()
@@ -44,7 +49,7 @@
             {
                 for (int j = 0; j < 3; j++)
                 {
-                    if (Board[i, j] == ' ')
+                    if (Board[i, j] == EmptyCell)
                     {
                         return false;
                     }
@@ -59,7 +64,7 @@
             {
                 for (int j = 0; j < 3; j++)
                 {
-                    if (Board[i, j] == ' ')
+                    if (Board[i, j] == EmptyCell)
                     {
                         return false;
                     }
@@ -70,21 +75,21 @@
 
         public void MakeMove(int row, int col)
         {
-            if (Board[row, col] == ' ')
+            if (Board[row, col] == EmptyCell)
             {
                 Board[row, col] = CurrentPlayer;
                 if (CheckWin())
                 {
-                    message = $"Amőba | {CurrentPlayer} játékos nyert!";
+                    Message = $"Amőba | {CurrentPlayer} játékos nyert!";
                 }
                 else if (CheckDraw())
                 {
-                    message = "Amőba | Döntetlen!";
+                    Message = "Amőba | Döntetlen!";
                 }
                 else
                 {
                     CurrentPlayer = (CurrentPlayer == 'X') ? 'O' : 'X';
-                    message = $"Amőba | {CurrentPlayer} játékos köre következik.";
+                    Message = $"Amőba | {CurrentPlayer} játékos köre következik.";
                 }
             }
         }
@@ -97,11 +102,11 @@
                 {
                     for (int j = 0; j < 3; j++)
                     {
-                        Board[i, j] = ' ';
+                        Board[i, j] = EmptyCell;
                     }
                 }
                 CurrentPlayer = 'X';
-                message = "Amőba | X játékos köre következik...";
+                Message = "Amőba | X játékos köre következik...";
             }
 
 
