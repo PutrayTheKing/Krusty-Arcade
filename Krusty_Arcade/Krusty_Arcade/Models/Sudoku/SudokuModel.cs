@@ -60,6 +60,18 @@ namespace Krusty_Arcade.Models.Sudoku
             return true;
         }
 
+        static bool unUsedInCol(int[,] grid, int j, int num)
+        {
+            for (int i = 0; i < 9; i++)
+            {
+                if (grid[i, j] == num)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         void generateCellBoard()
         {
             for (int i = 0; i < size; i++)
