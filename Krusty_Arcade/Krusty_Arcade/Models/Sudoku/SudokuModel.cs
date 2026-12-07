@@ -16,6 +16,7 @@ namespace Krusty_Arcade.Models.Sudoku
         {
             Random rand = new Random();
             int num;
+
             for (int i = 0; i < 3; i++)
             {
                 for (int j = 0; j < 3; j++)
@@ -23,7 +24,9 @@ namespace Krusty_Arcade.Models.Sudoku
                     do
                     {
                         num = rand.Next(1, 10);
-                    } while (!unUsedInBox(grid, row, col, num));
+                    }
+                    while (!unUsedInBox(grid, row, col, num));
+
                     grid[row + i, col + j] = num;
                 }
             }
@@ -45,8 +48,19 @@ namespace Krusty_Arcade.Models.Sudoku
             return true;
         }
 
+        static bool unUsedInRow(int[,] grid, int i, int num)
+        {
+            for (int j = 0; j < 9; j++)
+            {
+                if (grid[i, j] == num)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
 
-            void generateCellBoard()
+        void generateCellBoard()
         {
             for (int i = 0; i < size; i++)
             {
