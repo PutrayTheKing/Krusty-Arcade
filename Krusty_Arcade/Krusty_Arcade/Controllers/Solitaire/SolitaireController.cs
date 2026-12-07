@@ -54,6 +54,30 @@ namespace Krusty_Arcade.Controllers.Solitaire
 			return View();
 		}
 
+		[HttpGet]
+		public IActionResult GetState()
+		{
+			var game = GetGame();
+			return Json(BuildStateResponse(game));
+		}
+
+		[HttpPost]
+		public IActionResult ClickCard(string cardName)
+		{
+			var game = GetGame();
+
+
+			SolitaireModel.PCards? clicked = game.rows.SelectMany(r => r).FirstOrDefault(c => c.name == cardName);
+
+			bool moved = false;
+			if (clicked != null)
+			{
+				moved = game.cardClick(clicked);
+				SaveGame(game);
+			}
+
+			return Json(BuildStateResponse(game, moved));
+		}
 
 	}
 }
