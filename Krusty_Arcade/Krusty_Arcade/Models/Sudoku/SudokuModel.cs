@@ -72,6 +72,12 @@ namespace Krusty_Arcade.Models.Sudoku
             return true;
         }
 
+        static bool checkIfSafe(int[,] grid, int i, int j, int num)
+        {
+            return (unUsedInRow(grid, i, num) && unUsedInCol(grid, j, num) &&
+                    unUsedInBox(grid, i - i % 3, j - j % 3, num));
+        }
+
         void generateCellBoard()
         {
             for (int i = 0; i < size; i++)
