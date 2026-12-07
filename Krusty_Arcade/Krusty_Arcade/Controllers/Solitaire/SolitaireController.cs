@@ -79,5 +79,23 @@ namespace Krusty_Arcade.Controllers.Solitaire
 			return Json(BuildStateResponse(game, moved));
 		}
 
+		[HttpPost]
+		public IActionResult DrawTalon()
+		{
+			var game = GetGame();
+			game.NextTalonCard();
+			SaveGame(game);
+			return Json(BuildStateResponse(game, true));
+		}
+
+		[HttpPost]
+		public IActionResult PlayTalon()
+		{
+			var game = GetGame();
+			bool moved = game.PlayTalonCard();
+			SaveGame(game);
+			return Json(BuildStateResponse(game, moved));
+		}
+
 	}
 }
