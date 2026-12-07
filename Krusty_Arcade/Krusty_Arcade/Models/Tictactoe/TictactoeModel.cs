@@ -97,18 +97,37 @@
 
 
         public void ResetGame()
+        {
+            for (int i = 0; i < 3; i++)
             {
-                for (int i = 0; i < 3; i++)
+                for (int j = 0; j < 3; j++)
                 {
-                    for (int j = 0; j < 3; j++)
-                    {
-                        Board[i, j] = EmptyCell;
-                    }
+                    Board[i, j] = EmptyCell;
                 }
-                CurrentPlayer = 'X';
-                Message = "Amőba | X játékos köre következik...";
             }
+            CurrentPlayer = 'X';
+            Message = "Amőba | X játékos köre következik...";
+        }
 
+        public void NewGame()
+        {
+            ResetGame();
+            PlayerScore = 0;
+            EnemyScore = 0;
+            IsGameOver = false;
+        }
+    }
 
+    public class LlmPlayer
+    {
+        private readonly HttpClient _http;
+        private readonly string _apiKey;
+        public static string LastMoveSource { get; private set; } = "";
+
+        public LlmPlayer(HttpClient http, IConfiguration config)
+        {
+            _http = http;
+            _apiKey = config["Gemini:ApiKey"] ?? "";
+        }
     }
 }
