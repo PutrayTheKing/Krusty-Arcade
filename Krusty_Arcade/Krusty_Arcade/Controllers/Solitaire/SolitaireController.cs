@@ -28,7 +28,23 @@ namespace Krusty_Arcade.Controllers.Solitaire
 			HttpContext.Session.SetString(SessionKey, JsonSerializer.Serialize(game));
 		}
 
-
+		private object BuildStateResponse(SolitaireModel.Cards game, bool moved = false)
+		{
+			return new
+			{
+				rows = game.rows,
+				talonCount = game.pulledCards.Count,
+				drawnCard = (game.pulledCards.Count > 0 && game.pulledCards[0].seen)
+					? game.pulledCards[0]
+					: null,
+				hearts = game.Hearts,
+				diamonds = game.Diamonds,
+				spades = game.Spades,
+				troff = game.Troff,
+				moved,
+				won = game.IsGameWon()
+			};
+		}
 		[HttpGet]
 		public IActionResult Index()
 		{
@@ -37,5 +53,7 @@ namespace Krusty_Arcade.Controllers.Solitaire
 			SaveGame(game);
 			return View();
 		}
+
+
 	}
 }
