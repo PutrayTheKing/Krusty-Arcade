@@ -12,121 +12,30 @@ namespace Krusty_Arcade.Models.Sudoku
         int selectedNumber = 0;
         Random rnd = new Random();
 
-        bool isValid(int row, int col, int num)
+        static void fillBox(int[,] grid, int row, int col)
         {
-            for (int i = 0; i < size; i++)
+            Random rand = new Random();
+            int num;
+            for (int i = 0; i < 3; i++)
             {
-                if (board[row, i] == num || board[i, col] == num)
-                    return false;
-            }
-
-            int boxStartRow = (row / 3) * 3;
-            int boxStartCol = (col / 3) * 3;
-
-            for (int r = 0; r < 3; r++)
-            {
-                for (int c = 0; c < 3; c++)
+                for (int j = 0; j < 3; j++)
                 {
-                    if (board[boxStartRow + r, boxStartCol + c] == num)
-                        return false;
+                    do
+                    {
+                        num = rand.Next(1, 10);
+                    } while (!unUsedInBox(grid, row, col, num));
+                    grid[row + i, col + j] = num;
                 }
             }
+        }
 
+        static bool unUsedInBox(int[,] grid, int rowStart, int colStart, int num)
+        {
             return true;
         }
 
-        bool generateBoard()
-        {
-            for (int row = 0; row < size; row++)
-            {
-                for (int col = 0; col < size; col++)
-                {
-                    if (board[row, col] == 0)
-                    {
-                        int[] numbers = Enumerable.Range(1, 9).OrderBy(_ => rnd.Next()).ToArray();
 
-                        foreach (int num in numbers)
-                        {
-                            if (isValid(row, col, num))
-                            {
-                                board[row, col] = num;
-
-                                if (generateBoard())
-                                    return true;
-
-                                board[row, col] = 0;
-                            }
-                        }
-
-                        return false;
-                    }
-                }
-            }
-
-            return true;
-        }
-
-        void removeNumbers()
-        {
-            startingNumbers = Math.Clamp(startingNumbers, 17, 81);
-            int cellsToRemove = (size * size) - startingNumbers;
-
-            var positions = Enumerable.Range(0, size * size)
-                .OrderBy(_ => rnd.Next())
-                .ToList();
-
-            foreach (int pos in positions)
-            {
-                if (cellsToRemove <= 0)
-                    break;
-
-                int row = pos / size;
-                int col = pos % size;
-                int backup = board[row, col];
-
-                board[row, col] = 0;
-
-                if (countSolutions(limit: 2) == 1)
-                {
-                    cellsToRemove--;
-                }
-                else
-                {
-                    board[row, col] = backup;
-                }
-            }
-        }
-
-        int countSolutions(int limit)
-        {
-            for (int row = 0; row < size; row++)
-            {
-                for (int col = 0; col < size; col++)
-                {
-                    if (board[row, col] == 0)
-                    {
-                        int count = 0;
-                        for (int num = 1; num <= 9; num++)
-                        {
-                            if (isValid(row, col, num))
-                            {
-                                board[row, col] = num;
-                                count += countSolutions(limit - count);
-                                board[row, col] = 0;
-
-                                if (count >= limit)
-                                    return count;
-                            }
-                        }
-                        return count;
-                    }
-                }
-            }
-
-            return 1; 
-        }
-
-        void generateCellBoard()
+            void generateCellBoard()
         {
             for (int i = 0; i < size; i++)
             {
