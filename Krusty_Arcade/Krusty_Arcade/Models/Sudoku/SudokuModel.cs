@@ -138,7 +138,7 @@ namespace Krusty_Arcade.Models.Sudoku
             return grid;
         }
 
-        void generateCellBoard()
+        public void generateCellBoard()
         {
             for (int i = 0; i < size; i++)
             {
@@ -149,7 +149,7 @@ namespace Krusty_Arcade.Models.Sudoku
             }
         }
 
-        void placeOrRemoveNumber(int row, int col)
+        public void placeOrRemoveNumber(int row, int col)
         {
             try
             {
