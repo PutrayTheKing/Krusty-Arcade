@@ -138,15 +138,26 @@ namespace Krusty_Arcade.Models.Sudoku
             return grid;
         }
 
-        public void generateCellBoard()
+        public Cell[,] generateCellBoard()
         {
+            Cell[,] temp = new Cell[size, size];
+
             for (int i = 0; i < size; i++)
             {
                 for (int j = 0; j < size; j++)
                 {
-                    cellBoard[i, j] = new Cell(true, board[i,j]);
+                    if (board[i, j] == 0)
+                    {
+                        temp[i, j] = new Cell(board[i, j], false);
+                    }
+                    else
+                    {
+                        temp[i, j] = new Cell(board[i, j], true);
+                    }
                 }
             }
+
+            return temp;
         }
 
         public void placeOrRemoveNumber(int row, int col)
