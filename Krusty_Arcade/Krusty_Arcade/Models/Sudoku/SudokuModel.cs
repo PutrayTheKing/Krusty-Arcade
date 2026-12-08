@@ -107,6 +107,22 @@ namespace Krusty_Arcade.Models.Sudoku
             return false;
         }
 
+        static void removeKDigits(int[,] grid, int k)
+        {
+            Random rand = new Random();
+            while (k > 0)
+            {
+                int cellId = rand.Next(81);
+                int i = cellId / 9;
+                int j = cellId % 9;
+                if (grid[i, j] != 0)
+                {
+                    grid[i, j] = 0;
+                    k--;
+                }
+            }
+        }
+
         void generateCellBoard()
         {
             for (int i = 0; i < size; i++)
