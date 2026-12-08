@@ -153,17 +153,21 @@ namespace Krusty_Arcade.Models.Sudoku
 
         void placeOrRemoveNumber(int row, int col)
         {
-            if (!cellBoard[row, col].isDefault)
+            try
             {
-                if (cellBoard[row, col].value != selectedNumber)
+                if (!cellBoard[row, col].isDefault)
                 {
-                    cellBoard[row, col].value = selectedNumber;
-                }
-                else
-                {
-                    cellBoard[row, col].value = 0;
+                    if (cellBoard[row, col].value != selectedNumber)
+                    {
+                        cellBoard[row, col].value = selectedNumber;
+                    }
+                    else
+                    {
+                        cellBoard[row, col].value = 0;
+                    }
                 }
             }
+            catch (Exception ex) { }
         }
 
     }
