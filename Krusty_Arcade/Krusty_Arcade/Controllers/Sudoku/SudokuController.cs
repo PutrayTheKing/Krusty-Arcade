@@ -54,5 +54,13 @@ namespace Krusty_Arcade.Controllers.Sudoku
 
             return RedirectToAction("Index");
         }
+
+        [HttpPost]
+        public IActionResult SelectNumber(string selection)
+        {
+            SudokuModel.selectedNumber = int.Parse(selection);
+
+            return RedirectToAction("Index");
+        }
     }
 }
