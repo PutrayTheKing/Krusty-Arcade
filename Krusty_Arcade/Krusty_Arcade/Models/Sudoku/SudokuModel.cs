@@ -78,6 +78,14 @@ namespace Krusty_Arcade.Models.Sudoku
                     unUsedInBox(grid, i - i % 3, j - j % 3, num));
         }
 
+        static void fillDiagonal(int[,] grid)
+        {
+            for (int i = 0; i < 9; i += 3)
+            {
+                fillBox(grid, i, i);
+            }
+        }
+
         static bool fillRemaining(int[,] grid, int i, int j)
         {
             if (i == 9)
