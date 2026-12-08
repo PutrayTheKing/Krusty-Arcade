@@ -30,5 +30,15 @@ namespace Krusty_Arcade.Controllers.Sudoku
 
             return View();
         }
+
+        public IActionResult StartGame()
+        {
+            int spaces = 30;
+
+            SudokuModel.board = sudoku.sudokuGenerator(spaces);
+            SudokuModel.cellBoard = sudoku.generateCellBoard();
+
+            return RedirectToAction("Index");
+        }
     }
 }
