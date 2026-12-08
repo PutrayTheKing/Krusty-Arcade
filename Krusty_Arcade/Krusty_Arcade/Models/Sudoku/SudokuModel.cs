@@ -131,6 +131,15 @@ namespace Krusty_Arcade.Models.Sudoku
             }
         }
 
+        public int[,] sudokuGenerator(int k)
+        {
+            int[,] grid = new int[9, 9];
+            fillDiagonal(grid);
+            fillRemaining(grid, 0, 0);
+            removeKDigits(grid, k);
+            return grid;
+        }
+
         void generateCellBoard()
         {
             for (int i = 0; i < size; i++)
