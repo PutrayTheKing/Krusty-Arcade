@@ -78,5 +78,18 @@
                 renderTime();
             }, 1000);
         });
+
+        function parseCard(name) {
+            const suitChar = name[0];
+            const rawVal = name.substring(1);
+            const suitMap = { H: "♥", D: "♦", S: "♠", C: "♣" };
+            const valMap = { Ace: "A", Jack: "J", Queen: "Q", King: "K" };
+
+            return {
+                rank: valMap[rawVal] || rawVal,
+                symbol: suitMap[suitChar] || "",
+                isRed: suitChar === "H" || suitChar === "D"
+            };
+        }
     </script>
 }
