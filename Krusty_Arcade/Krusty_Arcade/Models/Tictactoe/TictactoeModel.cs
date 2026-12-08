@@ -1,4 +1,6 @@
-﻿namespace Krusty_Arcade.Models.Tictactoe
+﻿using System.Text;
+
+namespace Krusty_Arcade.Models.Tictactoe
 {
     public class TictactoeModel
     {
@@ -128,6 +130,34 @@
         {
             _http = http;
             _apiKey = config["Gemini:ApiKey"] ?? "";
+        }
+
+        private static string BuildPrompt(char[,] b)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("We are playing tic-tac-toe. You are O, the opponent is X.");
+            sb.AppendLine("The board (row 0 is the top, column 0 is the left, '.' means empty):");
+            for (int i = 0; i < 3; i++)
+            {
+                for (int j = 0; j < 3; j++)
+                    sb.Append(char.IsWhiteSpace(b[i, j]) ? '.' : b[i, j]);
+                sb.AppendLine();
+            }
+
+            var free = new List<string>();
+
+            for (int i = 0; i < 3; i++)
+            {
+                for (int j = 0; j < 3; j++)
+                {
+                    if (char.IsWhiteSpace(b[i, j])) free.Add($"{i},{j}");
+                }
+            }
+
+            sb.AppendLine("Free cells you may choose from: " + string.Join("  ", free));
+            sb.AppendLine("Play the best move. Reply with ONLY the row and column as: row,col (for example: 1,1).");
+
+            return sb.ToString();
         }
     }
 }
