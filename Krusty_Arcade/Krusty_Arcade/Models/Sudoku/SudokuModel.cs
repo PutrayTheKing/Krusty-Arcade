@@ -78,6 +78,35 @@ namespace Krusty_Arcade.Models.Sudoku
                     unUsedInBox(grid, i - i % 3, j - j % 3, num));
         }
 
+        static bool fillRemaining(int[,] grid, int i, int j)
+        {
+            if (i == 9)
+            {
+                return true;
+            }
+            if (j == 9)
+            {
+                return fillRemaining(grid, i + 1, 0);
+            }
+            if (grid[i, j] != 0)
+            {
+                return fillRemaining(grid, i, j + 1);
+            }
+            for (int num = 1; num <= 9; num++)
+            {
+                if (checkIfSafe(grid, i, j, num))
+                {
+                    grid[i, j] = num;
+                    if (fillRemaining(grid, i, j + 1))
+                    {
+                        return true;
+                    }
+                    grid[i, j] = 0;
+                }
+            }
+            return false;
+        }
+
         void generateCellBoard()
         {
             for (int i = 0; i < size; i++)
