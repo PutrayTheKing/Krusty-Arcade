@@ -40,5 +40,19 @@ namespace Krusty_Arcade.Controllers.Sudoku
 
             return RedirectToAction("Index");
         }
+
+        [HttpPost]
+        public IActionResult MakeMove(string coord)
+        {
+            string[] pos = coord.Split(',');
+
+            int pos1 = int.Parse(pos[0]);
+            int pos2 = int.Parse(pos[1]);
+
+
+            sudoku.placeOrRemoveNumber(pos1, pos2);
+
+            return RedirectToAction("Index");
+        }
     }
 }
