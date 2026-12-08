@@ -5,7 +5,7 @@
         public bool isDefault = false;
         public int value = 0;
 
-        public Cell(bool isDefault, int value)
+        public Cell(int value, bool isDefault)
         {
             this.isDefault = isDefault;
             this.value = value;
