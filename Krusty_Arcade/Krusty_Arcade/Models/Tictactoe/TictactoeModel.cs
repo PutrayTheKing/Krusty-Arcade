@@ -159,5 +159,16 @@ namespace Krusty_Arcade.Models.Tictactoe
 
             return sb.ToString();
         }
+
+        private static (int, int) RandomMove(char[,] b)
+        {
+
+            var empty = new List<(int, int)>();
+            for (int i = 0; i < 3; i++)
+                for (int j = 0; j < 3; j++)
+                    if (char.IsWhiteSpace(b[i, j])) empty.Add((i, j));
+            return empty[Random.Shared.Next(empty.Count)];
+        }
+
     }
 }
