@@ -170,5 +170,27 @@ namespace Krusty_Arcade.Models.Tictactoe
             return empty[Random.Shared.Next(empty.Count)];
         }
 
+        public async Task<(int row, int col)> GetMoveAsync(char[,] board)
+        {
+            try
+            {
+                var body = new
+                {
+                    contents = new[]
+                     {
+                        new { parts = new[] { new { text = BuildPrompt(board) } } }
+                     }
+                };
+
+           }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"placeholder egyenlőre");
+                return RandomMove(board);
+            }
+
+            return RandomMove(board);
+
+        }
     }
 }
