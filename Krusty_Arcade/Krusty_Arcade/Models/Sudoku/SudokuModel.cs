@@ -6,11 +6,9 @@ namespace Krusty_Arcade.Models.Sudoku
     public class SudokuModel
     {
         static int size = 9;
-        int[,] board = new int[size, size];
-        Cell[,] cellBoard = new Cell[size, size];
-        int startingNumbers = 35;
-        int selectedNumber = 0;
-        Random rnd = new Random();
+        public int[,] board = new int[size, size];
+        public Cell[,] cellBoard = new Cell[size, size];
+        public int selectedNumber = 0;
 
         static void fillBox(int[,] grid, int row, int col)
         {
