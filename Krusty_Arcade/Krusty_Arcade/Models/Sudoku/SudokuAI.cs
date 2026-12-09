@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace Krusty_Arcade.Models.Sudoku
 {
@@ -40,6 +41,17 @@ namespace Krusty_Arcade.Models.Sudoku
                     .GetProperty("content")
                     .GetProperty("parts")[0]
                     .GetProperty("text").GetString() ?? "";
+
+                var m = Regex.Match(text, @"^\s*(\d)\s*,\s*(\d)\s*,\s*(\d)\s*$");
+                if (m.Success)
+                {
+                    int r = int.Parse(m.Groups[1].Value);
+                    int c = int.Parse(m.Groups[2].Value);
+                    int v = int.Parse(m.Groups[3].Value);
+
+                    if (r < 9 && c < 9 && (v >= 0 && v <= 9) && board[r, c].value == 0)
+                        return (r, c, v);
+                }
             }
             catch (Exception ex)
             {
