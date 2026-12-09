@@ -90,6 +90,25 @@
                 symbol: suitMap[suitChar] || "",
                 isRed: suitChar === "H" || suitChar === "D"
             };
+
+            function renderGame(state) {
+                const talonBtn = document.getElementById("talon-btn");
+                talonBtn.innerHTML = state.talonCount > 0
+                    ? `<span class="slot-label">Talon (${state.talonCount})</span>`
+                    : `<span class="slot-label">Empty</span>`;
+
+                const drawnBtn = document.getElementById("drawn-btn");
+                if (state.drawnCard) {
+                    const c = parseCard(state.drawnCard.name);
+                    drawnBtn.style.color = c.isRed ? "red" : "blue";
+                    drawnBtn.innerHTML = `
+                                        <span class="card-corner">${c.rank}${c.symbol}</span>
+                                        <span class="card-center">${c.symbol}</span>`;
+                } else {
+                    drawnBtn.style.color = "";
+                    drawnBtn.innerHTML = `<span class="slot-label">Drawn Card</span>`;
+                }
+            }
         }
     </script>
 }
