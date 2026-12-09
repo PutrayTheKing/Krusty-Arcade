@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using System.Text.Json;
 
 namespace Krusty_Arcade.Models.Tictactoe
 {
@@ -182,7 +183,20 @@ namespace Krusty_Arcade.Models.Tictactoe
                      }
                 };
 
-           }
+
+                var request = new HttpRequestMessage(HttpMethod.Post,
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent");
+                request.Headers.Add("x-goog-api-key", _apiKey);
+                request.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+
+                var response = await _http.SendAsync(request);
+                if (!response.IsSuccessStatusCode)
+                {
+                    string errBody = await response.Content.ReadAsStringAsync();
+                    throw new Exception($"{(int)response.StatusCode}: {errBody}");
+                }
+
+            }
             catch (Exception ex)
             {
                 Console.WriteLine($"placeholder egyenlőre");
