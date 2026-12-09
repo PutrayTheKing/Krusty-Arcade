@@ -63,9 +63,44 @@ namespace Krusty_Arcade.Models.Sudoku
 
         private static string BuildPrompt(Cell[,] board)
         {
-            var sb = new StringBuilder();
+            bool[,] defaultCells = new bool[9, 9];
+            int[,] cellValues = new int[9, 9];
 
-            sb.AppendLine("Prompt");
+            for (int i = 0; i < 9; i++)
+            {
+                for (int j = 0; j < 9; j++)
+                {
+                    defaultCells[i, j] = board[i, j].isDefault;
+                    cellValues[i, j] = board[i, j].value;
+                }
+            }
+
+            var sb = new StringBuilder();
+            sb.AppendLine("I'm playing sudoku");
+
+            sb.AppendLine("These are the values on the board:");
+            for (int i = 0; i < 9; i++)
+            {
+                for (int j = 0; j < 9; j++)
+                {
+                    sb.Append($"{board[i, j].value} ");
+                }
+                sb.AppendLine();
+            }
+
+            sb.AppendLine("These values represent if the cells were filled by default (true means they were generated with the puzzle, and they can not be changed):");
+            for (int i = 0; i < 9; i++)
+            {
+                for (int j = 0; j < 9; j++)
+                {
+                    sb.Append($"{board[i, j].isDefault} ");
+                }
+                sb.AppendLine();
+            }
+
+            sb.AppendLine("The board (row 0 is the top, column 0 is the left, 0 means empty):");
+            sb.AppendLine("Play a move understadable by basic logic. Reply with ONLY the row, column and played number as: row, col (for example: 7, 1, 9).");
+            sb.AppendLine("This move would place the number 9 into board[7, 1], so the 8th row, 2nd coloumn.");
 
             return sb.ToString();
         }
