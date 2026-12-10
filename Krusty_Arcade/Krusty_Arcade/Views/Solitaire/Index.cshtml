@@ -134,6 +134,16 @@
                         colDiv.appendChild(btn);
                     }
                 });
+                renderFoundation("deck-S", state.spades, "♠", false);
+                renderFoundation("deck-H", state.hearts, "♥", true);
+                renderFoundation("deck-C", state.troff, "♣", false);
+                renderFoundation("deck-D", state.diamonds, "♦", true);
+
+                if (state.won) {
+                    clearInterval(timerInterval);
+                    setTimeout(() => alert("Gratulálok, megnyerted a játékot!"), 100);
+                }
+            }
             }
         }
     </script>
