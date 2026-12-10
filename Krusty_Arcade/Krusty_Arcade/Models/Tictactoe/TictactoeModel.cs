@@ -196,6 +196,13 @@ namespace Krusty_Arcade.Models.Tictactoe
                     throw new Exception($"{(int)response.StatusCode}: {errBody}");
                 }
 
+                using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                string text = doc.RootElement
+                    .GetProperty("candidates")[0]
+                    .GetProperty("content")
+                    .GetProperty("parts")[0]
+                    .GetProperty("text").GetString() ?? "";
+
             }
             catch (Exception ex)
             {
