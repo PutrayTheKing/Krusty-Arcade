@@ -13,9 +13,22 @@ namespace Krusty_Arcade.Controllers.Tictactoe
         }
 
 
+
         public IActionResult Index()
         {
             return View();
         }
+
+        private async Task PlayTurn(int row, int col)
+        {
+            game.MakeAMove(row, col);
+
+            if (game.CurrentPlayer == 'O' && !game.IsGameOver)
+            {
+                var (aiRow, aiCol) = await _ai.GetMoveAsync(game.Board);
+                game.MakeAMove(aiRow, aiCol);
+            }
+        }
+
     }
 }
