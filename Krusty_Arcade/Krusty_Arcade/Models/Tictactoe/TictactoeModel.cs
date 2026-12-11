@@ -78,12 +78,19 @@ namespace Krusty_Arcade.Models.Tictactoe
 
         public void MakeMove(int row, int col)
         {
-            if (Board[row, col] == EmptyCell)
+            if (CheckWin())
+                ResetGame();
+            else if (Board[row, col] == EmptyCell)
             {
+
                 Board[row, col] = CurrentPlayer;
                 if (CheckWin())
                 {
                     Message = $"Amőba | {CurrentPlayer} játékos nyert!";
+                    if (CurrentPlayer == 'X')
+                        PlayerScore++;
+                    else
+                        EnemyScore++;
                 }
                 else if (CheckDraw())
                 {
