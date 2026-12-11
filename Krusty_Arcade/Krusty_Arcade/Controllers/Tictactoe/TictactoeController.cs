@@ -1,6 +1,7 @@
 ﻿using Krusty_Arcade.Models.Tictactoe;
 using Microsoft.AspNetCore.Mvc;
 
+
 namespace Krusty_Arcade.Controllers.Tictactoe
 {
     public class TictactoeController : Controller
@@ -14,10 +15,22 @@ namespace Krusty_Arcade.Controllers.Tictactoe
 
 
 
-        public IActionResult Index()
+       
+     public async Task<IActionResult> Index()
         {
+            ViewData["PlayerScore"] = game.PlayerScore;
+            ViewData["EnemyScore"] = game.EnemyScore;
+            for (int i = 0; i < 3; i++)
+            {
+                for (int j = 0; j < 3; j++)
+                {
+                    ViewData[$"cell{i}{j}"] = game.Board[i, j];
+                }
+            }
+            ViewData["AiStatus"] = LlmPlayer.LastMoveSource;
             return View();
         }
+        
 
         private async Task PlayTurn(int row, int col)
         {
