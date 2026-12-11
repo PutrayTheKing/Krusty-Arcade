@@ -13,10 +13,20 @@ namespace Krusty_Arcade.Controllers.Tictactoe
             _ai = ai;
         }
 
+        public async Task<IActionResult> MakeAMove1()
+        {
+            await PlayTurn(0, 0);
+            return RedirectToAction("Index");
+        }
+
+        public async Task<IActionResult> MakeAMove2()
+        {
+            await PlayTurn(0, 1);
+            return RedirectToAction("Index");
+        }
 
 
-       
-     public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index()
         {
             ViewData["PlayerScore"] = game.PlayerScore;
             ViewData["EnemyScore"] = game.EnemyScore;
@@ -42,6 +52,8 @@ namespace Krusty_Arcade.Controllers.Tictactoe
                 game.MakeAMove(aiRow, aiCol);
             }
         }
+
+
 
     }
 }
