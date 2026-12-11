@@ -156,6 +156,11 @@
                     btn.textContent = defaultSymbol;
                 }
             }
+
+            async function loadState() {
+                const res = await fetch("/Solitaire/GetState");
+                renderGame(await res.json());
+            }
         }
     }
     </script>
