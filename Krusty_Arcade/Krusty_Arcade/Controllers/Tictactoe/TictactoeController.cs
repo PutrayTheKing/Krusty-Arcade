@@ -25,6 +25,17 @@ namespace Krusty_Arcade.Controllers.Tictactoe
             return RedirectToAction("Index");
         }
 
+        public async Task<IActionResult> MakeAMove3()
+        {
+            await PlayTurn(0, 2);
+            return RedirectToAction("Index");
+        }
+
+        public async Task<IActionResult> MakeAMove4()
+        {
+            await PlayTurn(1, 0);
+            return RedirectToAction("Index");
+        }
 
         public async Task<IActionResult> Index()
         {
