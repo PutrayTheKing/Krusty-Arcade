@@ -44,12 +44,12 @@ namespace Krusty_Arcade.Controllers.Tictactoe
 
         private async Task PlayTurn(int row, int col)
         {
-            game.MakeAMove(row, col);
+            game.MakeMove(row, col);
 
             if (game.CurrentPlayer == 'O' && !game.IsGameOver)
             {
                 var (aiRow, aiCol) = await _ai.GetMoveAsync(game.Board);
-                game.MakeAMove(aiRow, aiCol);
+                game.MakeMove(aiRow, aiCol);
             }
         }
 
