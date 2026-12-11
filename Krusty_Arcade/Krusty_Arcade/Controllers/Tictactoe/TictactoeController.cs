@@ -66,6 +66,18 @@ namespace Krusty_Arcade.Controllers.Tictactoe
             return RedirectToAction("Index");
         }
 
+        public async Task<IActionResult> ResetGame()
+        {
+            game.ResetGame();
+            return RedirectToAction("Index");
+        }
+
+        public async Task<IActionResult> NewGame()
+        {
+            game.NewGame();
+            return RedirectToAction("Index");
+        }
+
         public async Task<IActionResult> Index()
         {
             ViewData["PlayerScore"] = game.PlayerScore;
