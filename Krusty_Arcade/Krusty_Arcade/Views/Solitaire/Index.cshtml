@@ -144,7 +144,19 @@
                     setTimeout(() => alert("Gratulálok, megnyerted a játékot!"), 100);
                 }
             }
+
+            function renderFoundation(id, pile, defaultSymbol, isRed) {
+                const btn = document.getElementById(id);
+                if (pile.length > 0) {
+                    const top = parseCard(pile[pile.length - 1].name);
+                    btn.style.color = isRed ? "red" : "blue";
+                    btn.textContent = `${top.rank}${top.symbol}`;
+                } else {
+                    btn.style.color = "";
+                    btn.textContent = defaultSymbol;
+                }
             }
         }
+    }
     </script>
 }
