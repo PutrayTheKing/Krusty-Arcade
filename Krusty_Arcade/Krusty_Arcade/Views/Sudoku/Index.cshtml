@@ -32,7 +32,7 @@
                             @for (int j = 0; j < 9; j++)
                             {
                                 <td class="gameCellSudoku">
-                                    <button type="submit" asp-action="MakeMove" name="coord" value="@i,@j" class="gameCellSudoku" style="color: @((bool)ViewData[$"cell{i}{j}Default"] ? "brown" : "black")">
+                                    <button type="submit" asp-action="MakeMove" name="coord" value="@i,@j" class="gameCellSudoku" style="color: @((bool)ViewData[$"cell{i}{j}Default"] ? "white" : "cyan")">
                                     @(ViewData[$"cell{i}{j}"] is null ? "" : ViewData[$"cell{i}{j}"])
                                     </button>
                                 </td>

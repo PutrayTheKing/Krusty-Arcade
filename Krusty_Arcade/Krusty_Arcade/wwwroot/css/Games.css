@@ -129,45 +129,69 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    width: 60%;
-    height: 100%;
-    margin-top: 1%;
+    width: 100%;
+    margin-top: 16px;
 }
 
 .gameSpaceSudoku {
-    font-size: 20px;
-    color: white;
-    font-weight: bold;
-    border: 5px solid white;
     border-collapse: collapse;
-    text-shadow: 0 0 15px rgba(255, 0, 128, 0.4), 0 0 30px rgba(0, 255, 255, 0.4);
-    box-shadow: 0 0 15px rgba(255, 0, 128, 0.4), 0 0 30px rgba(0, 255, 255, 0.4);
-    width: 400px;
-    height: 400px;
-    aspect-ratio: 1 / 1;
-    text-align: center;
+    table-layout: fixed;
+    width: 432px;
+    height: 432px;
+    background-color: transparent;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 15px rgba(255, 0, 128, 0.35), 0 0 30px rgba(0, 255, 255, 0.35);
 }
 
 .gameCellSudoku {
-    aspect-ratio: 1 / 1;
-    border: 2px solid white;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 2px solid #ffffff;
+    background-color: transparent;
     text-align: center;
     vertical-align: middle;
-    height: 44px;
-    width: 44px;
+    box-sizing: border-box;
+    font-weight: bold;
+    font-size:15px;
+}
+
+.gameSpaceSudoku tr:nth-child(3n) td {
+    border-bottom: 3px solid #ffffff;
+}
+
+.gameCellSudoku:nth-child(3n) {
+    border-right: 3px solid #ffffff;
 }
 
 .gameButton {
-    background-color: transparent;
-    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: none;
+    font-size: 22px;
     font-weight: bold;
-    padding: 10px;
-    width: 80%;
-    height: 80%;
-    box-sizing: border-box;
+    line-height: 1;
     cursor: pointer;
+    text-shadow: 0 0 10px rgba(255, 0, 128, 0.45), 0 0 20px rgba(0, 255, 255, 0.45);
 }
 
+    .gameButton:hover {
+        background-color: rgba(255, 255, 255, 0.12);
+    }
+
+.cell-default {
+    color: #ffffff;
+}
+
+.cell-user {
+    color: #7ef9ff;
+}
 
 /*SOLITAIRE*/
 
