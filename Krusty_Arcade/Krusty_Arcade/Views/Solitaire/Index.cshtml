@@ -78,5 +78,110 @@
                 renderTime();
             }, 1000);
         });
+
+        function parseCard(name) {
+            const suitChar = name[0];
+            const rawVal = name.substring(1);
+            const suitMap = { H: "♥", D: "♦", S: "♠", C: "♣" };
+            const valMap = { Ace: "A", Jack: "J", Queen: "Q", King: "K" };
+
+            return {
+                rank: valMap[rawVal] || rawVal,
+                symbol: suitMap[suitChar] || "",
+                isRed: suitChar === "H" || suitChar === "D"
+            };
+
+            function renderGame(state) {
+                const talonBtn = document.getElementById("talon-btn");
+                talonBtn.innerHTML = state.talonCount > 0
+                    ? `<span class="slot-label">Talon (${state.talonCount})</span>`
+                    : `<span class="slot-label">Empty</span>`;
+
+                const drawnBtn = document.getElementById("drawn-btn");
+                if (state.drawnCard) {
+                    const c = parseCard(state.drawnCard.name);
+                    drawnBtn.style.color = c.isRed ? "red" : "blue";
+                    drawnBtn.innerHTML = `
+                                        <span class="card-corner">${c.rank}${c.symbol}</span>
+                                        <span class="card-center">${c.symbol}</span>`;
+                } else {
+                    drawnBtn.style.color = "";
+                    drawnBtn.innerHTML = `<span class="slot-label">Drawn Card</span>`;
+                }
+
+                state.rows.forEach((col, i) => {
+                    const colDiv = document.getElementById(`row-${i}`);
+                    colDiv.innerHTML = "";
+
+                    for (let idx = col.length - 1, pos = 0; idx >= 0; idx--, pos++) {
+                        const card = col[idx];
+                        const btn = document.createElement("button");
+                        btn.className = "cards";
+                        btn.id = `card-${i}-${pos}`;
+
+                        if (card.seen) {
+                            const c = parseCard(card.name);
+                            btn.style.color = c.isRed ? "red" : "blue";
+                            btn.innerHTML = `
+                                                <span class="card-corner">${c.rank}${c.symbol}</span>
+                                                <span class="card-center">${c.symbol}</span>`;
+                            btn.addEventListener("click", () => clickCard(card.name));
+                        } else {
+                            btn.classList.add("covered-card");
+                            btn.innerHTML = `<span class="card-center">?</span>`;
+                        }
+
+                        colDiv.appendChild(btn);
+                    }
+                });
+                renderFoundation("deck-S", state.spades, "♠", false);
+                renderFoundation("deck-H", state.hearts, "♥", true);
+                renderFoundation("deck-C", state.troff, "♣", false);
+                renderFoundation("deck-D", state.diamonds, "♦", true);
+
+                if (state.won) {
+                    clearInterval(timerInterval);
+                    setTimeout(() => alert("Gratulálok, megnyerted a játékot!"), 100);
+                }
+            }
+
+            function renderFoundation(id, pile, defaultSymbol, isRed) {
+                const btn = document.getElementById(id);
+                if (pile.length > 0) {
+                    const top = parseCard(pile[pile.length - 1].name);
+                    btn.style.color = isRed ? "red" : "blue";
+                    btn.textContent = `${top.rank}${top.symbol}`;
+                } else {
+                    btn.style.color = "";
+                    btn.textContent = defaultSymbol;
+                }
+            }
+
+            async function loadState() {
+                const res = await fetch("/Solitaire/GetState");
+                renderGame(await res.json());
+            }
+
+            async function clickCard(cardName) {
+                const res = await fetch(`/Solitaire/ClickCard?cardName=${encodeURIComponent(cardName)}`, {
+                   method: "POST"
+               });
+             renderGame(await res.json());
+            }
+
+                document.getElementById("talon-btn").addEventListener("click", async () => {
+                    const res = await fetch("/Solitaire/DrawTalon", { method: "POST" });
+                    renderGame(await res.json());
+                });
+
+                document.getElementById("drawn-btn").addEventListener("click", async () => {
+                    const res = await fetch("/Solitaire/PlayTalon", { method: "POST" });
+                    renderGame(await res.json());
+                });
+
+                loadState();
+
+        }
+    }
     </script>
 }
