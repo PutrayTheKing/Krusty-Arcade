@@ -7,7 +7,8 @@ namespace Krusty_Arcade.Controllers.Sudoku
     {
         public SudokuController()
         {
-            StartGame();
+            if (SudokuModel.cellBoard[0, 0] is null)
+                StartGame();
         }
         SudokuModel sudoku = new SudokuModel();
 

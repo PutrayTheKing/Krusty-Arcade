@@ -22,38 +22,38 @@
         <button class="mainButton" onclick="location.href='/Statistics'">Timer: <span id="timer">00:00</span></button>
     </header>
 
-    <div class="site-content">
-        <div class="game-tableSudoku">
-            <table class="gameSpaceSudoku" id="gameTable">
-                @for (int i = 0; i < 9; i++)
+    <form asp-controller="Sudoku" method="post">
+        <div class="site-content">
+            <div class="game-tableSudoku">
+                <table class="gameSpaceSudoku" id="gameTable">
+                    @for (int i = 0; i < 9; i++)
+                    {
+                        <tr>
+                            @for (int j = 0; j < 9; j++)
+                            {
+                                <td class="gameCellSudoku">
+                                    <button type="submit" asp-action="MakeMove" name="coord" value="@i,@j" class="gameCellSudoku" style="color: @((bool)ViewData[$"cell{i}{j}Default"] ? "brown" : "black")">
+                                    @(ViewData[$"cell{i}{j}"] is null ? "" : ViewData[$"cell{i}{j}"])
+                                    </button>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </table>
+            </div>
+            <div class="game-content">
+                @for (int i = 1; i < 10; i++)
                 {
-                    <tr>
-                        @for (int j = 0; j < 9; j++)
-                        {
-                            <td class="gameCellSudoku" id="cell-@i-@j"></td>
-                        }
-                    </tr>
+                    <button class="mainButton" name="selection" asp-action="SelectNumber" asp-controller="Sudoku" value="@(i)">@(i)</button>
                 }
-                )
-            </table>
-        </div>
-        <div class="game-content">
-            <button class="mainButton">1</button>
-            <button class="mainButton">2</button>
-            <button class="mainButton">3</button>
-            <button class="mainButton">4</button>
-            <button class="mainButton">5</button>
-            <button class="mainButton">6</button>
-            <button class="mainButton">7</button>
-            <button class="mainButton">8</button>
-            <button class="mainButton">9</button>
-        </div>
+            </div>
 
-        <div class="game-content">
-            <button class="mainButton">New Game</button>
-            <button class="mainButton">Hint</button>
+            <div class="game-content">
+                <button class="mainButton" asp-action="StartGame" asp-controller="Sudoku">New Game</button>
+                <button class="mainButton" asp-action="Hint" asp-controller="Sudoku">Hint</button>
+            </div>
         </div>
-    </div>
+    </form>
 </body>
 
 @section Scripts {
@@ -74,7 +74,7 @@
             renderTime();
 
             setInterval(() => {
-                seconds++;
+                 seconds++;
                 renderTime();
             }, 1000);
         });
