@@ -5,6 +5,10 @@ namespace Krusty_Arcade.Controllers.Sudoku
 {
     public class SudokuController : Controller
     {
+        public SudokuController()
+        {
+            StartGame();
+        }
         SudokuModel sudoku = new SudokuModel();
 
         public IActionResult Index()
