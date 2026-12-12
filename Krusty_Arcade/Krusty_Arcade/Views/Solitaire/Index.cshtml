@@ -161,6 +161,13 @@
                 const res = await fetch("/Solitaire/GetState");
                 renderGame(await res.json());
             }
+
+            async function clickCard(cardName) {
+                const res = await fetch(`/Solitaire/ClickCard?cardName=${encodeURIComponent(cardName)}`, {
+                   method: "POST"
+               });
+             renderGame(await res.json());
+            }
         }
     }
     </script>
