@@ -138,6 +138,52 @@ namespace Krusty_Arcade.Models.Sudoku
             return grid;
         }
 
+        static bool unUsedInCellBox(Cell[,] grid, int rowStart, int colStart, int num)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                for (int j = 0; j < 3; j++)
+                {
+                    if (grid[rowStart + i, colStart + j].value == num)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        static bool unUsedInCellRow(Cell[,] grid, int i, int num)
+        {
+            for (int j = 0; j < 9; j++)
+            {
+                if (grid[i, j].value == num)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        static bool unUsedInCellCol(Cell[,] grid, int j, int num)
+        {
+            for (int i = 0; i < 9; i++)
+            {
+                if (grid[i, j].value == num)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        static bool checkIfCellSafe(Cell[,] grid, int i, int j, int num)
+        {
+            return (unUsedInCellRow(grid, i, num) && unUsedInCellCol(grid, j, num) &&
+                    unUsedInCellBox(grid, i - i % 3, j - j % 3, num));
+        }
+
         public Cell[,] generateCellBoard()
         {
             Cell[,] temp = new Cell[size, size];
@@ -179,5 +225,6 @@ namespace Krusty_Arcade.Models.Sudoku
             catch (Exception ex) { }
         }
 
+       
     }
 }

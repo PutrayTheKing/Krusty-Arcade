@@ -15,7 +15,7 @@ namespace Krusty_Arcade.Models.Sudoku
             _apiKey = config["Gemini:ApiKey"] ?? "";
         }
 
-        public async Task<(int row, int col, int value)> GetMoveAsync(Cell[,] board)
+        public async Task<(int row, int col, int value)> placeNumberAsync(Cell[,] board)
         {
             try
             {
