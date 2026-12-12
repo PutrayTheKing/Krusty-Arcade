@@ -168,6 +168,19 @@
                });
              renderGame(await res.json());
             }
+
+                document.getElementById("talon-btn").addEventListener("click", async () => {
+                    const res = await fetch("/Solitaire/DrawTalon", { method: "POST" });
+                    renderGame(await res.json());
+                });
+
+                document.getElementById("drawn-btn").addEventListener("click", async () => {
+                    const res = await fetch("/Solitaire/PlayTalon", { method: "POST" });
+                    renderGame(await res.json());
+                });
+
+                loadState();
+
         }
     }
     </script>
