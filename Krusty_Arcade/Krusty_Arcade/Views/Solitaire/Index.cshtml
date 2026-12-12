@@ -19,15 +19,16 @@
     <header class="site-header">
         <button class="mainButton" onclick="location.href='/Home'">Return</button>
         <h1 class="mainTitle">⚞ SOLITAIRE ⚟</h1>
-        <button class="mainButton" onclick="location.href='/Statistics'">Timer: <span id="timer">00:00</span></button>
+        <button class="mainButton">Timer: <span id="timer">00:00</span></button>
     </header>
 
     <div class="site-content-solitaire">
         <div class="talon">
-            <button class="covered-deck card-slot">
+
+            <button class="covered-deck card-slot" id="talon-btn">
                 <span class="slot-label">Talon</span>
             </button>
-            <button class="drawn-card card-slot">
+            <button class="drawn-card card-slot" id="drawn-btn">
                 <span class="slot-label">Drawn Card</span>
             </button>
         </div>
@@ -35,24 +36,17 @@
         <div class="game-space-solitaire">
             @for (int i = 0; i < 7; i++)
             {
-                <div class="play-decks">
-                    @for (int j = 0; j < 12; j++)
-                    {
-                        <button class="cards" id="card-@i-@j">
-                            <span class="card-corner">A♠</span>
-                            <span class="card-center">♠</span>
-                        </button>
-                    }
-                </div>
+                <div class="play-decks" id="row-@i"></div>
             }
         </div>
 
         <div class="decks">
-            <button class="deck card-slot">♠</button>
-            <button class="deck card-slot">♥</button>
-            <button class="deck card-slot">♣</button>
-            <button class="deck card-slot">♦</button>
-            <button class="mainButton">Hint</button>
+            <button class="deck card-slot" id="deck-S">♠</button>
+            <button class="deck card-slot" id="deck-H">♥</button>
+            <button class="deck card-slot" id="deck-C">♣</button>
+            <button class="deck card-slot" id="deck-D">♦</button>
+            <button class="mainButton" id="new-game-btn" onclick="location.reload()">New Game</button>
+            <button class="mainButton" id="hint-button" onclick="">Hint</button>
         </div>
     </div>
 </body>
@@ -61,35 +55,35 @@
         document.addEventListener("DOMContentLoaded", () => {
             let seconds = 0;
             const display = document.getElementById("timer");
-            if (!display) return;
+            let timerInterval = null;
 
-            const el = display;
+            if (display) {
+                function renderTime() {
+                    const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
+                    const secs = String(seconds % 60).padStart(2, "0");
+                    display.textContent = `${mins}:${secs}`;
+                }
 
-            function renderTime() {
-                const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
-                const secs = String(seconds % 60).padStart(2, "0");
-                el.textContent = `${mins}:${secs}`;
+                renderTime();
+
+                timerInterval = setInterval(() => {
+                    seconds++;
+                    renderTime();
+                }, 1000);
             }
 
-            renderTime();
+            function parseCard(name) {
+                const suitChar = name[0];
+                const rawVal = name.substring(1);
+                const suitMap = { H: "♥", D: "♦", S: "♠", C: "♣" };
+                const valMap = { Ace: "A", Jack: "J", Queen: "Q", King: "K" };
 
-            setInterval(() => {
-                seconds++;
-                renderTime();
-            }, 1000);
-        });
-
-        function parseCard(name) {
-            const suitChar = name[0];
-            const rawVal = name.substring(1);
-            const suitMap = { H: "♥", D: "♦", S: "♠", C: "♣" };
-            const valMap = { Ace: "A", Jack: "J", Queen: "Q", King: "K" };
-
-            return {
-                rank: valMap[rawVal] || rawVal,
-                symbol: suitMap[suitChar] || "",
-                isRed: suitChar === "H" || suitChar === "D"
-            };
+                return {
+                    rank: valMap[rawVal] || rawVal,
+                    symbol: suitMap[suitChar] || "",
+                    isRed: suitChar === "H" || suitChar === "D"
+                };
+            } // <-- EZ HIÁNYZOTT
 
             function renderGame(state) {
                 const talonBtn = document.getElementById("talon-btn");
@@ -102,8 +96,8 @@
                     const c = parseCard(state.drawnCard.name);
                     drawnBtn.style.color = c.isRed ? "red" : "blue";
                     drawnBtn.innerHTML = `
-                                        <span class="card-corner">${c.rank}${c.symbol}</span>
-                                        <span class="card-center">${c.symbol}</span>`;
+                        <span class="card-corner">${c.rank}${c.symbol}</span>
+                        <span class="card-center">${c.symbol}</span>`;
                 } else {
                     drawnBtn.style.color = "";
                     drawnBtn.innerHTML = `<span class="slot-label">Drawn Card</span>`;
@@ -123,8 +117,8 @@
                             const c = parseCard(card.name);
                             btn.style.color = c.isRed ? "red" : "blue";
                             btn.innerHTML = `
-                                                <span class="card-corner">${c.rank}${c.symbol}</span>
-                                                <span class="card-center">${c.symbol}</span>`;
+                                <span class="card-corner">${c.rank}${c.symbol}</span>
+                                <span class="card-center">${c.symbol}</span>`;
                             btn.addEventListener("click", () => clickCard(card.name));
                         } else {
                             btn.classList.add("covered-card");
@@ -134,13 +128,14 @@
                         colDiv.appendChild(btn);
                     }
                 });
+
                 renderFoundation("deck-S", state.spades, "♠", false);
                 renderFoundation("deck-H", state.hearts, "♥", true);
                 renderFoundation("deck-C", state.troff, "♣", false);
                 renderFoundation("deck-D", state.diamonds, "♦", true);
 
                 if (state.won) {
-                    clearInterval(timerInterval);
+                    if (timerInterval) clearInterval(timerInterval);
                     setTimeout(() => alert("Gratulálok, megnyerted a játékot!"), 100);
                 }
             }
@@ -164,24 +159,22 @@
 
             async function clickCard(cardName) {
                 const res = await fetch(`/Solitaire/ClickCard?cardName=${encodeURIComponent(cardName)}`, {
-                   method: "POST"
-               });
-             renderGame(await res.json());
+                    method: "POST"
+                });
+                renderGame(await res.json());
             }
 
-                document.getElementById("talon-btn").addEventListener("click", async () => {
-                    const res = await fetch("/Solitaire/DrawTalon", { method: "POST" });
-                    renderGame(await res.json());
-                });
+            document.getElementById("talon-btn").addEventListener("click", async () => {
+                const res = await fetch("/Solitaire/DrawTalon", { method: "POST" });
+                renderGame(await res.json());
+            });
 
-                document.getElementById("drawn-btn").addEventListener("click", async () => {
-                    const res = await fetch("/Solitaire/PlayTalon", { method: "POST" });
-                    renderGame(await res.json());
-                });
+            document.getElementById("drawn-btn").addEventListener("click", async () => {
+                const res = await fetch("/Solitaire/PlayTalon", { method: "POST" });
+                renderGame(await res.json());
+            });
 
-                loadState();
-
-        }
-    }
+            loadState();
+        });
     </script>
 }

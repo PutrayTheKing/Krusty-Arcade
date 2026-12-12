@@ -4,8 +4,8 @@ using System.Text.Json;
 
 namespace Krusty_Arcade.Controllers.Solitaire
 {
-    public class SolitaireController : Controller
-    {
+	public class SolitaireController : Controller
+	{
 		private const string SessionKey = "SolitaireGame";
 
 		private SolitaireModel.Cards GetGame()
