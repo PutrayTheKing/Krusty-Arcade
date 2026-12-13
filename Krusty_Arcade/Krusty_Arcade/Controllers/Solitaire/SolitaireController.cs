@@ -123,9 +123,9 @@ namespace Krusty_Arcade.Controllers.Solitaire
 				string hint = await _ai.GetHintAsync(prompt);
 				return Json(new { hint = hint.Trim() });
 			}
-			catch (HttpRequestException ex)
+			catch (Exception ex)
 			{
-				return Json(new { hint = $"AI API hiba: {ex.Message}" });
+				return Json(new { hint = $"Hiba történt: {ex.Message}" });
 			}
 		}
 

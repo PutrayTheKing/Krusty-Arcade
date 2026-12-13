@@ -31,6 +31,7 @@
             <button class="drawn-card card-slot" id="drawn-btn">
                 <span class="slot-label">Drawn Card</span>
             </button>
+            
         </div>
 
         <div class="game-space-solitaire">
@@ -47,150 +48,181 @@
             <button class="deck card-slot" id="deck-D">♦</button>
             <button class="mainButton" id="new-game-btn" onclick="location.reload()">New Game</button>
             <button class="mainButton" id="hint-button">Hint</button>
+            <button type="button" class="mainButton" onclick="location.href='/Statistics'">Statistiks</button>
         </div>
     </div>
 </body>
 @section Scripts {
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            let seconds = 0;
-            const display = document.getElementById("timer");
-            let timerInterval = null;
 
-            if (display) {
-                function renderTime() {
-                    const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
-                    const secs = String(seconds % 60).padStart(2, "0");
-                    display.textContent = `${mins}:${secs}`;
-                }
+        let timerInterval = null;
+        let seconds = 0;
 
+        function renderTime() {
+            const el = document.getElementById("timer");
+            if (!el) return;
+
+            const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
+            const secs = String(seconds % 60).padStart(2, "0");
+            el.textContent = `${mins}:${secs}`;
+        }
+
+        function startTimer() {
+            if (timerInterval !== null) {
+                clearInterval(timerInterval);
+            }
+            seconds = 0;
+            renderTime();
+
+            timerInterval = setInterval(() => {
+                seconds++;
                 renderTime();
+            }, 1000);
+        }
 
-                timerInterval = setInterval(() => {
-                    seconds++;
-                    renderTime();
-                }, 1000);
+        function stopTimer() {
+            if (timerInterval != null) {
+                clearInterval(timerInterval);
+                timerInterval = null;
             }
+        }
 
-            function parseCard(name) {
-                const suitChar = name[0];
-                const rawVal = name.substring(1);
-                const suitMap = { H: "♥", D: "♦", S: "♠", C: "♣" };
-                const valMap = { Ace: "A", Jack: "J", Queen: "Q", King: "K" };
+        function parseCard(name) {
+            const suitChar = name[0];
+            const rawVal = name.substring(1);
+            const suitMap = { H: "♥", D: "♦", S: "♠", C: "♣" };
+            const valMap = { Ace: "A", Jack: "J", Queen: "Q", King: "K" };
 
-                return {
-                    rank: valMap[rawVal] || rawVal,
-                    symbol: suitMap[suitChar] || "",
-                    isRed: suitChar === "H" || suitChar === "D"
-                };
+            return {
+                rank: valMap[rawVal] || rawVal,
+                symbol: suitMap[suitChar] || "",
+                isRed: suitChar === "H" || suitChar === "D"
+            };
+        }
+
+        function renderFoundation(id, pile, defaultSymbol, isRed) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+
+            if (pile && pile.length > 0) {
+                const top = parseCard(pile[pile.length - 1].name);
+                btn.style.color = isRed ? "pink" : "yellow";
+                btn.textContent = `${top.rank}${top.symbol}`;
+            } else {
+                btn.style.color = "";
+                btn.textContent = defaultSymbol;
             }
+        }
 
-            function renderGame(state) {
-                const talonBtn = document.getElementById("talon-btn");
+        function renderGame(state) {
+            const talonBtn = document.getElementById("talon-btn");
+            if (talonBtn) {
                 talonBtn.innerHTML = state.talonCount > 0
                     ? `<span class="slot-label">Talon (${state.talonCount})</span>`
                     : `<span class="slot-label">Empty</span>`;
+            }
 
-                const drawnBtn = document.getElementById("drawn-btn");
+            const drawnBtn = document.getElementById("drawn-btn");
+            if (drawnBtn) {
                 if (state.drawnCard) {
                     const c = parseCard(state.drawnCard.name);
-                    drawnBtn.style.color = c.isRed ? "red" : "white";
+                    drawnBtn.style.color = c.isRed ? "pink" : "yellow";
                     drawnBtn.innerHTML = `
-                        <span class="card-corner">${c.rank}${c.symbol}</span>
-                        <span class="card-center">${c.symbol}</span>`;
+                                        <span class="card-corner">${c.rank}${c.symbol}</span>
+                                        <span class="card-center">${c.symbol}</span>`;
                 } else {
                     drawnBtn.style.color = "";
                     drawnBtn.innerHTML = `<span class="slot-label">Drawn Card</span>`;
                 }
+            }
 
-                state.rows.forEach((col, i) => {
-                    const colDiv = document.getElementById(`row-${i}`);
-                    colDiv.innerHTML = "";
+            state.rows.forEach((col, i) => {
+                const colDiv = document.getElementById(`row-${i}`);
+                if (!colDiv) return;
+                colDiv.innerHTML = "";
 
-                    for (let idx = col.length - 1, pos = 0; idx >= 0; idx--, pos++) {
-                        const card = col[idx];
-                        const btn = document.createElement("button");
-                        btn.className = "cards";
-                        btn.id = `card-${i}-${pos}`;
+                for (let idx = col.length - 1, pos = 0; idx >= 0; idx--, pos++) {
+                    const card = col[idx];
+                    const btn = document.createElement("button");
+                    btn.className = "cards";
+                    btn.id = `card-${i}-${pos}`;
 
-                        if (card.seen) {
-                            const c = parseCard(card.name);
-                            btn.style.color = c.isRed ? "red" : "white";
-                            btn.innerHTML = `
-                                <span class="card-corner">${c.rank}${c.symbol}</span>
-                                <span class="card-center">${c.symbol}</span>`;
-                            btn.addEventListener("click", () => clickCard(card.name));
-                        } else {
-                            btn.classList.add("covered-card");
-                            btn.innerHTML = `<span class="card-center">?</span>`;
-                        }
-
-                        colDiv.appendChild(btn);
+                    if (card.seen) {
+                        const c = parseCard(card.name);
+                        btn.style.color = c.isRed ? "pink" : "yellow";
+                        btn.innerHTML = `
+                                            <span class="card-corner">${c.rank}${c.symbol}</span>
+                                            <span class="card-center">${c.symbol}</span>`;
+                        btn.addEventListener("click", () => clickCard(card.name));
+                    } else {
+                        btn.classList.add("covered-card");
+                        btn.innerHTML = `<span class="card-center">?</span>`;
                     }
-                });
 
-                renderFoundation("deck-S", state.spades, "♠", false);
-                renderFoundation("deck-H", state.hearts, "♥", true);
-                renderFoundation("deck-C", state.troff, "♣", false);
-                renderFoundation("deck-D", state.diamonds, "♦", true);
-
-                if (state.won) {
-                    if (timerInterval) clearInterval(timerInterval);
-                    setTimeout(() => alert("Gratulálok, megnyerted a játékot!"), 100);
+                    colDiv.appendChild(btn);
                 }
-            }
-
-            function renderFoundation(id, pile, defaultSymbol, isRed) {
-                const btn = document.getElementById(id);
-                if (pile.length > 0) {
-                    const top = parseCard(pile[pile.length - 1].name);
-                    btn.style.color = isRed ? "red" : "white";
-                    btn.textContent = `${top.rank}${top.symbol}`;
-                } else {
-                    btn.style.color = "";
-                    btn.textContent = defaultSymbol;
-                }
-            }
-
-            async function loadState() {
-                const res = await fetch("/Solitaire/GetState");
-                renderGame(await res.json());
-            }
-
-            async function clickCard(cardName) {
-                const res = await fetch(`/Solitaire/ClickCard?cardName=${encodeURIComponent(cardName)}`, {
-                    method: "POST"
-                });
-                renderGame(await res.json());
-            }
-
-            document.getElementById("talon-btn").addEventListener("click", async () => {
-                const res = await fetch("/Solitaire/DrawTalon", { method: "POST" });
-                renderGame(await res.json());
             });
 
-            document.getElementById("drawn-btn").addEventListener("click", async () => {
-                const res = await fetch("/Solitaire/PlayTalon", { method: "POST" });
-                renderGame(await res.json());
-            });
+            renderFoundation("deck-S", state.spades, "♠", false);
+            renderFoundation("deck-H", state.hearts, "♥", true);
+            renderFoundation("deck-C", state.troff, "♣", false);
+            renderFoundation("deck-D", state.diamonds, "♦", true);
 
-            const hintBtn = document.getElementById("hint-button");
-            if (hintBtn) {
-                hintBtn.addEventListener("click", async () => {
-                    hintBtn.disabled = true;
-                    try {
-                        const res = await fetch("/Solitaire/GetHint");
-                        const data = await res.json();
-                        alert(data.hint);
-                    } catch (err) {
-                        alert("Nem sikerült tippet kérni.");
-                    } finally {
-                        hintBtn.disabled = false;
-                    }
+            if (state.won) {
+                stopTimer();
+                setTimeout(() => alert("Gratulálok, megnyerted a játékot!"), 100);
+            }
+        }
+
+        async function loadState() {
+            const res = await fetch("/Solitaire/GetState");
+            renderGame(await res.json());
+        }
+
+        async function clickCard(cardName) {
+            const res = await fetch(`/Solitaire/ClickCard?cardName=${encodeURIComponent(cardName)}`, {
+                method: "POST"
+            });
+            renderGame(await res.json());
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            startTimer();
+
+            const talonBtn = document.getElementById("talon-btn");
+            if (talonBtn) {
+                talonBtn.addEventListener("click", async () => {
+                    const res = await fetch("/Solitaire/DrawTalon", { method: "POST" });
+                    renderGame(await res.json());
+                });
+            }
+
+            const drawnBtn = document.getElementById("drawn-btn");
+            if (drawnBtn) {
+                drawnBtn.addEventListener("click", async () => {
+                    const res = await fetch("/Solitaire/PlayTalon", { method: "POST" });
+                    renderGame(await res.json());
                 });
             }
 
             loadState();
         });
+
+        const hintBtn = document.getElementById("hint-button");
+        if (hintBtn) {
+            hintBtn.addEventListener("click", async () => {
+                hintBtn.disabled = true;
+                try {
+                    const res = await fetch("/Solitaire/GetHint");
+                    const data = await res.json();
+                    alert(data.hint);
+                } catch (err) {
+                    alert("Nem sikerült tippet kérni.");
+                } finally {
+                    hintBtn.disabled = false;
+                }
+            });
+        }
+
     </script>
 }

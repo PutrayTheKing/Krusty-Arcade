@@ -1,32 +1,29 @@
-﻿using System.Net.Http.Headers;
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 
 namespace Krusty_Arcade.Models.Solitaire
 {
 	public class SoliAI
 	{
-		private readonly HttpClient _httpClient;
+		private readonly HttpClient _http;
 		private readonly string _apiKey;
 		private readonly string _model;
 
-		public SoliAI(HttpClient httpClient, IConfiguration config)
+		public SoliAI(HttpClient http, IConfiguration config)
 		{
-			_httpClient = httpClient;
-			_apiKey = config["AI:ApiKey"] ?? "";
-			_model = config["AI:Model"] ?? "gemini-2.5-flash";
+			_http = http;
+			_apiKey = config["Gemini:ApiKey"] ?? "";
+			_model = config["Gemini:Model"] ?? "gemini-3.5-flash-lite";
 		}
 
 		public async Task<string> GetHintAsync(string prompt)
 		{
 			if (string.IsNullOrWhiteSpace(_apiKey))
 			{
-				return "Hiányzik a Gemini API-kulcs (AI:ApiKey).";
+				return "Hiányzik a Gemini API-kulcs (Gemini:ApiKey).";
 			}
 
-			string url = $"https://generativelanguage.googleapis.com/v1beta/models/{_model}:generateContent?key={Uri.EscapeDataString(_apiKey)}";
-
-			var payload = new
+			var body = new
 			{
 				contents = new[]
 				{
@@ -37,29 +34,32 @@ namespace Krusty_Arcade.Models.Solitaire
 							new { text = prompt }
 						}
 					}
-				},
-				generationConfig = new
-				{
-					temperature = 0.2
 				}
 			};
 
-			using var content = new StringContent(
-				JsonSerializer.Serialize(payload),
-				Encoding.UTF8,
-				"application/json"
-			);
+			string url = $"https://generativelanguage.googleapis.com/v1beta/models/{_model}:generateContent";
+			using var request = new HttpRequestMessage(HttpMethod.Post, url);
+			request.Headers.Add("x-goog-api-key", _apiKey);
+			request.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
 
-			using var response = await _httpClient.PostAsync(url, content);
-			response.EnsureSuccessStatusCode();
+			using var response = await _http.SendAsync(request);
+			string responseBody = await response.Content.ReadAsStringAsync();
 
-			using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-			return doc.RootElement
+			if (!response.IsSuccessStatusCode)
+			{
+				throw new Exception($"{(int)response.StatusCode}: {responseBody}");
+			}
+
+			using var doc = JsonDocument.Parse(responseBody);
+			string text = doc.RootElement
 				.GetProperty("candidates")[0]
 				.GetProperty("content")
 				.GetProperty("parts")[0]
-				.GetProperty("text")
-				.GetString() ?? "Nem sikerült tippet kérni a Geminitől.";
+				.GetProperty("text").GetString() ?? "";
+
+			return string.IsNullOrWhiteSpace(text)
+				? "Nem sikerült tippet kérni az AI-tól."
+				: text.Trim();
 		}
 	}
 }
