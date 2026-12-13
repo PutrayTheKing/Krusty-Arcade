@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace Krusty_Arcade.Models.Tictactoe
 {
@@ -210,13 +211,24 @@ namespace Krusty_Arcade.Models.Tictactoe
                     .GetProperty("parts")[0]
                     .GetProperty("text").GetString() ?? "";
 
+                var m = Regex.Match(text, @"(\d)\s*,\s*(\d)");
+                if (m.Success)
+                {
+                    int r = int.Parse(m.Groups[1].Value);
+                    int c = int.Parse(m.Groups[2].Value);
+                    if (r < 3 && c < 3 && char.IsWhiteSpace(board[r, c]))
+                    {
+                        LastMoveSource = "Gemini AI";
+                        return (r, c);
+                    }
+                }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"placeholder egyenlőre");
+                LastMoveSource = $"Random Fallback ({ex.Message})";
                 return RandomMove(board);
             }
-
+            LastMoveSource = "Random Fallback (Gemini picked an invalid cell)";
             return RandomMove(board);
 
         }

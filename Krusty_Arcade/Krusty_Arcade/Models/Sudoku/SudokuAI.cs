@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Configuration;
 
 namespace Krusty_Arcade.Models.Sudoku
 {
@@ -28,12 +29,16 @@ namespace Krusty_Arcade.Models.Sudoku
                 };
 
                 var request = new HttpRequestMessage(HttpMethod.Post,
-                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent");
+                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent");
                 request.Headers.Add("x-goog-api-key", _apiKey);
                 request.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
 
                 var response = await _http.SendAsync(request);
-                response.EnsureSuccessStatusCode();
+                if (!response.IsSuccessStatusCode)
+                {
+                    string errBody = await response.Content.ReadAsStringAsync();
+                    throw new Exception($"{(int)response.StatusCode}: {errBody}");
+                }
 
                 using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
                 string text = doc.RootElement
@@ -42,7 +47,7 @@ namespace Krusty_Arcade.Models.Sudoku
                     .GetProperty("parts")[0]
                     .GetProperty("text").GetString() ?? "";
 
-                var m = Regex.Match(text, @"^\s*(\d)\s*,\s*(\d)\s*,\s*(\d)\s*$");
+                var m = Regex.Match(text, @"\b([0-8])\s*,\s*([0-8])\s*,\s*([1-9])\b");
                 if (m.Success)
                 {
                     int r = int.Parse(m.Groups[1].Value);
@@ -58,7 +63,7 @@ namespace Krusty_Arcade.Models.Sudoku
 
             }
 
-            return (0, 0, 0);
+            return (9, 9, 10);
         }
 
         private static string BuildPrompt(Cell[,] board)
