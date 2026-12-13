@@ -372,6 +372,8 @@ namespace Krusty_Arcade.Models.Solitaire
 				return false;
 			}
 
+
+
 		}
 	}
 }

@@ -46,7 +46,7 @@
             <button class="deck card-slot" id="deck-C">♣</button>
             <button class="deck card-slot" id="deck-D">♦</button>
             <button class="mainButton" id="new-game-btn" onclick="location.reload()">New Game</button>
-            <button class="mainButton" id="hint-button" onclick="">Hint</button>
+            <button class="mainButton" id="hint-button">Hint</button>
         </div>
     </div>
 </body>
@@ -83,7 +83,7 @@
                     symbol: suitMap[suitChar] || "",
                     isRed: suitChar === "H" || suitChar === "D"
                 };
-            } // <-- EZ HIÁNYZOTT
+            }
 
             function renderGame(state) {
                 const talonBtn = document.getElementById("talon-btn");
@@ -94,7 +94,7 @@
                 const drawnBtn = document.getElementById("drawn-btn");
                 if (state.drawnCard) {
                     const c = parseCard(state.drawnCard.name);
-                    drawnBtn.style.color = c.isRed ? "red" : "blue";
+                    drawnBtn.style.color = c.isRed ? "red" : "white";
                     drawnBtn.innerHTML = `
                         <span class="card-corner">${c.rank}${c.symbol}</span>
                         <span class="card-center">${c.symbol}</span>`;
@@ -115,7 +115,7 @@
 
                         if (card.seen) {
                             const c = parseCard(card.name);
-                            btn.style.color = c.isRed ? "red" : "blue";
+                            btn.style.color = c.isRed ? "red" : "white";
                             btn.innerHTML = `
                                 <span class="card-corner">${c.rank}${c.symbol}</span>
                                 <span class="card-center">${c.symbol}</span>`;
@@ -144,7 +144,7 @@
                 const btn = document.getElementById(id);
                 if (pile.length > 0) {
                     const top = parseCard(pile[pile.length - 1].name);
-                    btn.style.color = isRed ? "red" : "blue";
+                    btn.style.color = isRed ? "red" : "white";
                     btn.textContent = `${top.rank}${top.symbol}`;
                 } else {
                     btn.style.color = "";
@@ -173,6 +173,22 @@
                 const res = await fetch("/Solitaire/PlayTalon", { method: "POST" });
                 renderGame(await res.json());
             });
+
+            const hintBtn = document.getElementById("hint-button");
+            if (hintBtn) {
+                hintBtn.addEventListener("click", async () => {
+                    hintBtn.disabled = true;
+                    try {
+                        const res = await fetch("/Solitaire/GetHint");
+                        const data = await res.json();
+                        alert(data.hint);
+                    } catch (err) {
+                        alert("Nem sikerült tippet kérni.");
+                    } finally {
+                        hintBtn.disabled = false;
+                    }
+                });
+            }
 
             loadState();
         });
