@@ -3,7 +3,7 @@
 ###################
 .vs/
 *.com
-*.secrets.json
+secrets.json
 *.class
 *.dll
 *.exe
