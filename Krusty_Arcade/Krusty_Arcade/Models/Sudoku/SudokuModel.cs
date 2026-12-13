@@ -8,6 +8,7 @@ namespace Krusty_Arcade.Models.Sudoku
         static int size = 9;
         public static int[,] board = new int[size, size];
         public static Cell[,] cellBoard = new Cell[size, size];
+        int[,] solvedBoard = new int[size, size];
         public static int selectedNumber = 0;
 
         static void fillBox(int[,] grid, int row, int col)
@@ -134,54 +135,17 @@ namespace Krusty_Arcade.Models.Sudoku
             int[,] grid = new int[9, 9];
             fillDiagonal(grid);
             fillRemaining(grid, 0, 0);
-            removeKDigits(grid, k);
-            return grid;
-        }
 
-        static bool unUsedInCellBox(Cell[,] grid, int rowStart, int colStart, int num)
-        {
-            for (int i = 0; i < 3; i++)
-            {
-                for (int j = 0; j < 3; j++)
-                {
-                    if (grid[rowStart + i, colStart + j].value == num)
-                    {
-                        return false;
-                    }
-                }
-            }
-
-            return true;
-        }
-
-        static bool unUsedInCellRow(Cell[,] grid, int i, int num)
-        {
-            for (int j = 0; j < 9; j++)
-            {
-                if (grid[i, j].value == num)
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        static bool unUsedInCellCol(Cell[,] grid, int j, int num)
-        {
             for (int i = 0; i < 9; i++)
             {
-                if (grid[i, j].value == num)
+                for (int j = 0; j < 9; j++)
                 {
-                    return false;
+                    solvedBoard[i, j] = grid[i, j];
                 }
             }
-            return true;
-        }
 
-        static bool checkIfCellSafe(Cell[,] grid, int i, int j, int num)
-        {
-            return (unUsedInCellRow(grid, i, num) && unUsedInCellCol(grid, j, num) &&
-                    unUsedInCellBox(grid, i - i % 3, j - j % 3, num));
+            removeKDigits(grid, k);
+            return grid;
         }
 
         public Cell[,] generateCellBoard()
@@ -224,7 +188,19 @@ namespace Krusty_Arcade.Models.Sudoku
             }
             catch (Exception ex) { }
         }
+        
+        public bool CheckWin()
+        {
+            for (int i = 0; i < 9; i++)
+            {
+                for (int j = 0; j < 9; j++)
+                {
+                    if (cellBoard[i, j].value != solvedBoard[i, j])
+                        return false;
+                }
+            }
 
-       
+            return true;
+        }
     }
 }

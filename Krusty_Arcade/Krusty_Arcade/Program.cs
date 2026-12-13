@@ -1,3 +1,5 @@
+using Krusty_Arcade.Models.Sudoku;
+using Krusty_Arcade.Models.Solitaire;
 using Krusty_Arcade.Models.Tictactoe;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -5,6 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpClient<LlmPlayer>();
+builder.Services.AddHttpClient<SudokuAI>();
+builder.Services.AddHttpClient<Krusty_Arcade.Models.Solitaire.SoliAI>();
 builder.Services.AddSession();
 var app = builder.Build();
 
