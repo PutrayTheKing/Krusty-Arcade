@@ -62,6 +62,8 @@ namespace Krusty_Arcade.Controllers.Sudoku
 
             sudoku.placeOrRemoveNumber(pos1, pos2);
 
+            ViewData["win"] = sudoku.CheckWin();
+
             return RedirectToAction("Index");
         }
 
