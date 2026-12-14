@@ -231,7 +231,7 @@ namespace Krusty_Arcade.Models.Tictactoe
 				return RandomMove(board);
 			}
 
-			LastMoveSource = "Random Fallback (Gemini picked an invalid cell)";
+			LastMoveSource = "Random Fallback (Gemini picked an invalid cell)!";
 			return RandomMove(board);
 
 		}
